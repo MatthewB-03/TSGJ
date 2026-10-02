@@ -4,7 +4,9 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-
+/// <summary>
+/// Earlier iteration of MeshFilterOverlay, that has no preview in edit mode
+/// </summary>
 public class MeshFilterOverlayBckp : MonoBehaviour
 {
     [SerializeField] float overlayOffset = 0.01f;

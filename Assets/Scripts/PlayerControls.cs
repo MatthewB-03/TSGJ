@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Player movement & looking controls
+/// </summary>
 public class PlayerControls : MonoBehaviour
 {
     Transform camera;
@@ -33,11 +36,17 @@ public class PlayerControls : MonoBehaviour
         UpdateMovement();
         UpdateMouse();
     }
+
+    // Updates movement controls
     void UpdateMovement()
     {
         input = new float[2] { Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")};
+
+        // Move in the right & forward directions
         rb.AddForce((transform.right * strafeSpeed * input[0] + transform.forward * forwardSpeed * input[1]) * Time.deltaTime);
     }
+
+    // Updates mouse controls
     void UpdateMouse()
     {
         input = new float[2] { Input.GetAxis("Mouse X") * xSensitivity, Input.GetAxis("Mouse Y") * ySensitivity };
@@ -45,11 +54,13 @@ public class PlayerControls : MonoBehaviour
         if (!yInverted)
             input[1] *= -1;
 
+        // Look up & down, lock between -60 & 60
         float newCamX = camera.transform.localEulerAngles.x + input[1] * Time.deltaTime;
 
         if (Mathf.DeltaAngle(newCamX, 0) < 60)
             camera.transform.localEulerAngles = new Vector3(newCamX, camera.transform.localEulerAngles.y, camera.transform.localEulerAngles.z);
 
+        // Look left & right
         eulerAngles.x -= input[0] * Time.deltaTime;
 
         transform.localEulerAngles = eulerAngles;
