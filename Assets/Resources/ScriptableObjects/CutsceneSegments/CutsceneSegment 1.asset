@@ -17,5 +17,6 @@ MonoBehaviour:
     type: 3}
   backdrop: {fileID: 10912, guid: 0000000000000000f000000000000000, type: 0}
   sound: {fileID: 0}
+  text: "This is a poor depiction of my \nstation flying past the Earth"
   length: 2
   overwrittenByThisSegment: []

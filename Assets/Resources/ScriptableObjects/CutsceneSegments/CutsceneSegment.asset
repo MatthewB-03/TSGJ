@@ -17,5 +17,8 @@ MonoBehaviour:
     type: 3}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
+  text: 'This is my face,
+
+    I am Narrator guy.'
   length: 2
   overwrittenByThisSegment: []

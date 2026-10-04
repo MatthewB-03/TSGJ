@@ -10,6 +10,7 @@ public class CutsceneSegment : ScriptableObject
     [SerializeField] GameObject animationPrefab;
     [SerializeField] Texture2D backdrop;
     [SerializeField] AudioClip sound;
+    [SerializeField] [TextArea(2, 4)] string text;
     [SerializeField] float length;
     [SerializeField] CutsceneSegment[] overwrittenByThisSegment;
     int overwrittenBy = 0;
@@ -47,6 +48,7 @@ public class CutsceneSegment : ScriptableObject
     public GameObject AnimationPrefab { get { return animationPrefab; } }
     public Texture2D Backdrop { get { return backdrop; } }
     public AudioClip Sound { get { return sound; } }
+    public string Text { get { return text; } }
     public float Length { get { return length; } }
 
     /// <summary>
