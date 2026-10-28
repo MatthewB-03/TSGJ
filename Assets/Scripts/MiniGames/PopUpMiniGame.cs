@@ -12,7 +12,7 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// </summary>
     public virtual void ShowPopUp()
     {
-        popUpUI.SetActive(false);
+        popUpUI.SetActive(true);
     }
 
     /// <summary>
@@ -20,6 +20,6 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// </summary>
     public virtual void HidePopUp()
     {
-        popUpUI.SetActive(true);
+        popUpUI.SetActive(false);
     }
 }

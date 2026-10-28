@@ -33,8 +33,6 @@ public class PopUpMinigameTurnCrank : PopUpMiniGameCompletionCondition
     /// <returns> True if the crank has reached the target rotation</returns>
     protected override bool Completed()
     {
-        Debug.Log(currentRotation / targetRotation);
-
         if (currentRotation/targetRotation >= 1)
             return true;
         else 

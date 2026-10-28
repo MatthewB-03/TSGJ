@@ -22,6 +22,8 @@ public class PlayerControls : MonoBehaviour
     Rigidbody2D rb;
     Vector3 eulerAngles = new Vector3(0f, 90f, 90f);
 
+    MiniGameActivator currentMiniGame;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -33,13 +35,48 @@ public class PlayerControls : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        UpdateMovement();
-        UpdateMouse();
+        UpdateInteract();
+        if (currentMiniGame == null)
+        {
+            UpdateMovement();
+            UpdateMouse();
+        }
+    }
+
+    // Updates the interaction mechanic
+    void UpdateInteract()
+    {
+        // If interaction key pressed
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            // If in a mini game
+            if (currentMiniGame != null)
+            {
+                // Lock mouse, deactivate minigame
+                Cursor.lockState = CursorLockMode.Locked;
+                currentMiniGame.DeactivateMiniGame();
+                currentMiniGame = null;
+            }
+            else
+            {
+                // If camera is facing a nearby mini game activator
+                if (Physics.Raycast(camera.transform.position, camera.transform.forward, out RaycastHit hit, 1.5f))
+                {
+                    if (hit.collider.gameObject.TryGetComponent<MiniGameActivator>(out currentMiniGame))
+                    {
+                        // Release mouse, activate mini game
+                        Cursor.lockState = CursorLockMode.Confined;
+                        currentMiniGame.ActivateMiniGame();
+                    }
+                }
+            }
+        }    
     }
 
     // Updates movement controls
     void UpdateMovement()
     {
+        // Get movement input
         input = new float[2] { Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")};
 
         // Move in the right & forward directions
@@ -49,8 +86,10 @@ public class PlayerControls : MonoBehaviour
     // Updates mouse controls
     void UpdateMouse()
     {
+        // Get mouse input
         input = new float[2] { Input.GetAxis("Mouse X") * xSensitivity, Input.GetAxis("Mouse Y") * ySensitivity };
 
+        // Invert Y
         if (!yInverted)
             input[1] *= -1;
 
