@@ -20,6 +20,7 @@ public abstract class PopUpMiniGameMultiCompletionCondition : PopUpMiniGame
     /// <summary>
     /// Called when the completion condition is met
     /// </summary>
+    /// <param name="i">Condition index</param>
     protected void OnConditionMet(int i)
     {
         segmentsActivatedOnCompletion[i].Active = true;
@@ -28,6 +29,7 @@ public abstract class PopUpMiniGameMultiCompletionCondition : PopUpMiniGame
     /// <summary>
     /// True if the completion condition is met
     /// </summary>
+    /// <param name="i">Condition index</param>
     /// <returns> True if minigame is completed</returns>
     protected abstract bool Completed(int i);
 }
