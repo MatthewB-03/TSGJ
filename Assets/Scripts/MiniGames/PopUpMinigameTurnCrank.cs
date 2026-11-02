@@ -4,7 +4,7 @@ using UnityEngine;
 /// Popup minigame where the player must turn a crank around a pivot
 /// a number of times to complete the minigame
 /// </summary>
-public class PopUpMinigameTurnCrank : PopUpMiniGameCompletionCondition
+public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
 {
     [SerializeField] Collider2D crankCollider;
     [SerializeField] Transform crankPivot;
