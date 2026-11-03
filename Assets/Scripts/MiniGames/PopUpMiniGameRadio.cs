@@ -1,4 +1,6 @@
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Popup minigame where the player must turn a knob to tune a radio into various frequencies
@@ -15,6 +17,58 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     bool knobClicked;
     float mouseAngleOffset;
 
+    [Header("Frequency")]
+    [SerializeField] RectTransform maxFreqPos;
+    [SerializeField] RectTransform minFreqPos;
+    [SerializeField] RectTransform displayedFreq;
+    [SerializeField] RectTransform[] contactFreqs;
+    Collider2D[] freqColliders;
+
+    /// <summary>
+    /// Called the first time the pop up is shown
+    /// </summary>
+    public override void Initialise()
+    {
+        // Randomise random seed
+        Random.seed = System.DateTime.Now.Millisecond;
+
+        // Intitialise knob at random angle
+        currentAngle = Random.Range(maxAngle, minAngle);
+        knobPivot.transform.localEulerAngles = new Vector3(knobPivot.localEulerAngles.x, knobPivot.localEulerAngles.y, currentAngle);
+        prevAngle = currentAngle;
+        UpdateFrequencyPosition();
+
+        // Initialise contacts at random frequencies
+        freqColliders = new Collider2D[contactFreqs.Length];
+
+        // Moves the contact to a random frequency position
+        void RandomPos(RectTransform contact)
+        {
+            contact.anchoredPosition = new Vector2(contact.anchoredPosition.x, Random.Range(minFreqPos.anchoredPosition.y, maxFreqPos.anchoredPosition.y));
+        }
+
+        // Checks if a contact position is too close to another contact
+        bool PosValid(RectTransform contact)
+        {
+            bool valid = true;
+            for (int i = 0; i < contactFreqs.Length; i++)
+                if (contactFreqs[i] != contact)
+                    if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - contact.anchoredPosition.y) < 10)
+                        valid = false;
+            return valid;
+        }
+        for (int i = 0; i < contactFreqs.Length; i++)
+        {
+            // Get contact collider
+            freqColliders[i] = contactFreqs[i].GetComponentInChildren<Collider2D>();
+
+            // Move contact to random frequency, until it's not too close to another contact
+            RandomPos(contactFreqs[i]);
+            while (!PosValid(contactFreqs[i]))
+                RandomPos(contactFreqs[i]);
+        }
+    }
+
     /// <summary>
     /// True if the completion condition is met
     /// </summary>
@@ -30,6 +84,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     {
         CheckKnobClicked();
         UpdateKnob();
+        UpdateFrequencyPosition();
         
         base.Update();
     }
@@ -39,14 +94,15 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     {
         // If mouse released, unclick crank
         if (Input.GetMouseButtonUp(0))
+        {
+            prevAngle = currentAngle;
             knobClicked = false;
-
+        }
         // If mouse clicked down on top of the knob, calculate angle offset, click knob
         else if (Input.GetMouseButtonDown(0) && knobCollider.OverlapPoint(Input.mousePosition) && !knobClicked)
         {
             // Calculate mouse direction offset
             Vector3 mouseDirection = Input.mousePosition - knobPivot.position;
-            prevAngle = knobPivot.localEulerAngles.z;
             mouseAngleOffset = (Mathf.Atan2(mouseDirection.y, mouseDirection.x) * 180f / Mathf.PI) - prevAngle;
             knobClicked = true;
         }
@@ -84,5 +140,13 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
             knobPivot.transform.localEulerAngles = new Vector3(knobPivot.localEulerAngles.x, knobPivot.localEulerAngles.y, currentAngle);
             prevAngle = currentAngle;
         }
+    }
+
+    // Updates the displayed frequency position
+    void UpdateFrequencyPosition()
+    {
+        // Interpolate freq posion from angle
+        displayedFreq.anchoredPosition = new Vector2(displayedFreq.anchoredPosition.x, 
+            (currentAngle - minAngle) * (maxFreqPos.anchoredPosition.y - minFreqPos.anchoredPosition.y) / (maxAngle - minAngle) + minFreqPos.anchoredPosition.y);
     }
 }

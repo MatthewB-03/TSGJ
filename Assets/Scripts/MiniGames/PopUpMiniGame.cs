@@ -6,20 +6,34 @@ using UnityEngine;
 public abstract class PopUpMiniGame : MonoBehaviour
 {
     [SerializeField] GameObject popUpUI;
+    bool initialised;
 
     /// <summary>
     /// Shows the minigame UI
     /// </summary>
-    public virtual void ShowPopUp()
+    public void ShowPopUp()
     {
         popUpUI.SetActive(true);
+
+        if (!initialised)
+        {
+            Initialise();
+            initialised = true;
+        }
     }
 
     /// <summary>
     /// Hides the minigame UI
     /// </summary>
-    public virtual void HidePopUp()
+    public void HidePopUp()
     {
         popUpUI.SetActive(false);
+    }
+
+    /// <summary>
+    /// Called the first time the pop up is shown
+    /// </summary>
+    public virtual void Initialise()
+    {
     }
 }
