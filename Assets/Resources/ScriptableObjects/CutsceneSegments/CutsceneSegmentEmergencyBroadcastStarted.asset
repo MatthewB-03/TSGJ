@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
+  m_Name: CutsceneSegmentEmergencyBroadcastStarted
+  m_EditorClassIdentifier: 
+  activeByDefault: 0
+  animationPrefab: {fileID: 1641781925001011050, guid: de3a5c89d1a692844ae44e7289f675f9,
+    type: 3}
+  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  sound: {fileID: 0}
+  text: "I didn't have time to finish my emergency \nbroadcast. Maybe it's for the
+    best."
+  length: 4
+  overwrittenByThisSegment:
+  - {fileID: 11400000, guid: 54dfb858bf401ff4a981c1c7ba5fc323, type: 2}

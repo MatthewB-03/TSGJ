@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
+  m_Name: CutsceneSegmentRadioBetaStn
+  m_EditorClassIdentifier: 
+  activeByDefault: 0
+  animationPrefab: {fileID: 1641781925001011050, guid: de3a5c89d1a692844ae44e7289f675f9,
+    type: 3}
+  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  sound: {fileID: 0}
+  text: 'My warning saved Beta station; talked and played
+
+    chess over radio.
+    Not heard from them in some time.'
+  length: 4
+  overwrittenByThisSegment: []

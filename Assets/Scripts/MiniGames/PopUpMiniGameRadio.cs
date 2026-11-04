@@ -1,12 +1,14 @@
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
+using System.Collections;
+using TMPro;
+using UnityEditor.VersionControl;
 
 /// <summary>
 /// Popup minigame where the player must turn a knob to tune a radio into various frequencies
 /// </summary>
 public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 {
+
     [Header("Knob")]
     [SerializeField] Collider2D knobCollider;
     [SerializeField] Transform knobPivot;
@@ -23,6 +25,63 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     [SerializeField] RectTransform displayedFreq;
     [SerializeField] RectTransform[] contactFreqs;
     Collider2D[] freqColliders;
+    bool[] freqDone;
+
+    [Header("Responses")]
+    [SerializeField] TextMeshProUGUI responseTMPro;
+
+    string[] responses = { "got it",
+                            "you got it",
+                            "ok, got it",
+                            "gotha",
+                            "on it",
+                            "I'm on it",
+                            "ok...",
+                            "ok, on it",
+                            "that's affirmative",
+                            "affirmative",
+                            "understood",
+                            "message recieved - and understood",
+                            "reading you loud and clear",
+                            "I read you",
+                            "I copy",
+                            "we read you",
+                            "we're on it",
+                            "thanks, I'm on it",
+                            "thanks, we're on it",
+                            "thanks for the heads up",
+                            "thanks, you've done a good deed today",
+                            "thanks, and good luck",
+                            "really. . .",
+                            "it can't be",
+                            "God. . .",
+                            "oh God",
+                            "dear God",
+                            "shit. . .",
+                            "no. . .",
+                            "...",
+                            ". . .",
+                            ".  .  .",
+                            ".   .   ."};
+
+    string[] alreadyContactedResponses = {"...",
+                                            ". . .",
+                                            ".  .  .",
+                                            ".   .   ."};
+
+    string[] emergencyBroadcast = {"This is an emergency broadcast",
+                                    "meteor impact imminent",
+                                    "take shelter immediately",
+                                    "seek high ground when safe to do so" };
+
+    float characterDelay = 0.1f;
+
+    [SerializeField] CutsceneSegment emergencyBroadcastStarted;
+    [SerializeField] CutsceneSegment emergencyBroadcastMeteorMentioned;
+    [SerializeField] CutsceneSegment emergencyBroadcastInstructionsGiven;
+
+    Coroutine currentContactCoroutine;
+    RectTransform currentContact;
 
     /// <summary>
     /// Called the first time the pop up is shown
@@ -40,6 +99,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 
         // Initialise contacts at random frequencies
         freqColliders = new Collider2D[contactFreqs.Length];
+        freqDone = new bool[contactFreqs.Length];
 
         // Moves the contact to a random frequency position
         void RandomPos(RectTransform contact)
@@ -82,11 +142,141 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     // Update is called once per frame
     protected override void Update()
     {
+        UpdateContact();
         CheckKnobClicked();
         UpdateKnob();
         UpdateFrequencyPosition();
-        
+
         base.Update();
+    }
+
+    // Updates the radio contacting mechanic
+    void UpdateContact()
+    {
+        if (Input.GetKey(KeyCode.Space))
+        {
+            // If not contacting a frequency, check for one
+            if (currentContactCoroutine == null)
+                CheckForContacts();
+
+            // If out of range of current contact, cancel contact
+            else if (Mathf.Abs(currentContact.anchoredPosition.y - displayedFreq.anchoredPosition.y) > 0.75f)
+                CancelContact();
+
+        }
+        else if (currentContactCoroutine != null)
+            CancelContact();
+    }
+
+    // Stops the current contact coroutine, and resets contact references
+    void CancelContact()
+    {
+        StopCoroutine(currentContactCoroutine);
+        responseTMPro.text = "";
+        currentContactCoroutine = null;
+        currentContact = null;
+    }
+
+    // Starts contacting any contacts the displayed frequency is at
+    void CheckForContacts()
+    {
+        // For each frequency
+        for (int i = 0; i < contactFreqs.Length; i++)
+        {
+            // If within an acceptable margin
+            if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - displayedFreq.anchoredPosition.y) < 0.75f)
+                // Contact that frequency
+                if (i == 0)
+                    currentContactCoroutine = StartCoroutine(ContactEmergency());
+                else if (!freqDone[i])
+                    currentContactCoroutine = StartCoroutine(ContactFrequency(i));
+                else
+                    currentContactCoroutine = StartCoroutine(AlreadyDoneFrequency(i));
+        }
+    }
+
+    // Couroutine for the emergency broadcast
+    IEnumerator ContactEmergency()
+    {
+        currentContact = contactFreqs[0];
+
+        responseTMPro.text = "\"";
+        string message;
+
+        // Activate broadcast started immediately
+        emergencyBroadcastStarted.Active = true;
+
+        // For each section
+        for (int i = 0; i < emergencyBroadcast.Length; i++)
+        {
+            // Add this section of the broadcast to the TMPro
+            message = emergencyBroadcast[i];
+
+            // Add 1 character at a time
+            for (int i2 = 0; i2 < message.Length; i2++)
+            {
+                responseTMPro.text += message[i2];
+                yield return new WaitForSeconds(characterDelay);
+            }
+
+            // Activate meteor mentioned after 2nd section
+            if (i == 1)
+                emergencyBroadcastMeteorMentioned.Active = true;
+
+            // Activate instructions given after 3rd section
+            else if (i == 2)
+                emergencyBroadcastInstructionsGiven.Active = true;
+
+            // Pause before the next section
+            yield return new WaitForSeconds(0.75f);
+
+            // Gaps between sections
+            if (i != emergencyBroadcast.Length - 1)
+                responseTMPro.text += "\n\n";
+        }
+
+        responseTMPro.text += "\"";
+    }
+
+    // Coroutine for other frequencies
+    IEnumerator ContactFrequency(int freq)
+    {
+        currentContact = contactFreqs[freq];
+
+        // Wait random delay before recieving reply
+        yield return new WaitForSeconds(Random.Range(1f, 1.5f));
+
+        // Set this frequency as done
+        freqDone[freq] = true;
+        OnConditionMet(freq);
+
+        // Display response message 1 character at a time
+        string message = "\"" + responses[Random.Range(0, responses.Length)] + "\"";
+
+        for (int i = 0; i < message.Length; i++)
+        {
+            responseTMPro.text += message[i];
+            yield return new WaitForSeconds(characterDelay);
+        }
+        
+    }
+
+    // Coroutine for a previously contacted frequency
+    IEnumerator AlreadyDoneFrequency(int freq)
+    {
+        currentContact = contactFreqs[freq];
+
+        // Wait before displaying non response
+        yield return new WaitForSeconds(1);
+
+        // Display non response 1 character at a time
+        string message = "\"" + alreadyContactedResponses[Random.Range(0, alreadyContactedResponses.Length)] + "\"";
+
+        for (int i = 0; i < message.Length; i++)
+        {
+            responseTMPro.text += message[i];
+            yield return new WaitForSeconds(characterDelay);
+        }
     }
 
     // Updates if the knob is clicked or not
