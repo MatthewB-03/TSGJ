@@ -5,7 +5,6 @@ using UnityEngine;
 /// </summary>
 public abstract class PopUpMiniGame : MonoBehaviour
 {
-    [SerializeField] GameObject popUpUI;
     bool initialised;
 
     /// <summary>
@@ -13,7 +12,7 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// </summary>
     public void ShowPopUp()
     {
-        popUpUI.SetActive(true);
+        gameObject.SetActive(true);
 
         if (!initialised)
         {
@@ -27,7 +26,7 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// </summary>
     public void HidePopUp()
     {
-        popUpUI.SetActive(false);
+        gameObject.SetActive(false);
     }
 
     /// <summary>
