@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// Popup minigame where the player must turn a crank around a pivot
@@ -6,6 +7,7 @@ using UnityEngine;
 /// </summary>
 public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
 {
+    [Header("Crank")]
     [SerializeField] Collider2D crankCollider;
     [SerializeField] Transform crankPivot;
     [SerializeField] float targetRotation;
@@ -15,6 +17,10 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
 
     float prevAngle;
 
+    [Header("Animation")]
+    [SerializeField] Image image;
+    [SerializeField] Sprite[] animation;
+
     // Update is called once per frame
     protected override void Update()
     {
@@ -23,6 +29,7 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
         {
             CheckCrankClicked();
             UpdateCrank();
+            UpdateAnimationImage();
         }
         base.Update();
     }
@@ -77,5 +84,19 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
             if (clockwise)
                 currentRotation -= deltaAngle;
         }
+    }
+
+    // Updates the animation image
+    void UpdateAnimationImage()
+    {
+        // Lerp from rotation progress to animation position
+        int index = (int)(currentRotation * animation.Length / targetRotation);
+
+        // Clamp at last sprite
+        if (index >= animation.Length)
+            index = animation.Length - 1;
+
+        // Set sprite
+        image.sprite = animation[index];
     }
 }

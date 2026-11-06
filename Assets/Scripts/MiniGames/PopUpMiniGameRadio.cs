@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
-using UnityEditor.VersionControl;
 
 /// <summary>
 /// Popup minigame where the player must turn a knob to tune a radio into various frequencies
@@ -89,7 +89,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     public override void Initialise()
     {
         // Randomise random seed
-        Random.seed = System.DateTime.Now.Millisecond;
+        Random.seed *= System.DateTime.Now.Millisecond;
 
         // Intitialise knob at random angle
         currentAngle = Random.Range(maxAngle, minAngle);
@@ -104,28 +104,53 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
         // Moves the contact to a random frequency position
         void RandomPos(RectTransform contact)
         {
-            contact.anchoredPosition = new Vector2(contact.anchoredPosition.x, Random.Range(minFreqPos.anchoredPosition.y, maxFreqPos.anchoredPosition.y));
+            // Pick a random position
+            Random.seed *= System.DateTime.Now.Millisecond;
+            float pos = Random.Range(minFreqPos.anchoredPosition.y, maxFreqPos.anchoredPosition.y);
+
+            // If too close to another frequency, move down until a more suitable position is found
+            int terminator = 0;
+            int maxMovement = (int)((maxFreqPos.anchoredPosition.y - minFreqPos.anchoredPosition.y));
+            while (!PosValid(contact, pos) && terminator < maxMovement)
+            {
+                terminator++;
+                pos--;
+
+                // Wrap to top position
+                if (pos < minFreqPos.anchoredPosition.y)
+                    pos = maxFreqPos.anchoredPosition.y;
+            }
+
+            contact.anchoredPosition = new Vector2(contact.anchoredPosition.x, pos);
         }
 
         // Checks if a contact position is too close to another contact
-        bool PosValid(RectTransform contact)
+        bool PosValid(RectTransform contact, float pos)
         {
             bool valid = true;
             for (int i = 0; i < contactFreqs.Length; i++)
                 if (contactFreqs[i] != contact)
-                    if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - contact.anchoredPosition.y) < 10)
+                    if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - pos) < 10)
                         valid = false;
             return valid;
         }
+
+        // List of indices for random selection
+        List<int> indices = new List<int>();
+        for (int i = 0; i < contactFreqs.Length; i++)
+            indices.Add(i);
+
         for (int i = 0; i < contactFreqs.Length; i++)
         {
-            // Get contact collider
-            freqColliders[i] = contactFreqs[i].GetComponentInChildren<Collider2D>();
+            // Random order
+            int index = indices[Random.Range(0, indices.Count)];
+            indices.Remove(index);
 
-            // Move contact to random frequency, until it's not too close to another contact
-            RandomPos(contactFreqs[i]);
-            while (!PosValid(contactFreqs[i]))
-                RandomPos(contactFreqs[i]);
+            // Get contact collider
+            freqColliders[index] = contactFreqs[index].GetComponentInChildren<Collider2D>();
+
+            // Move contact to random frequency
+            RandomPos(contactFreqs[index]);
         }
     }
 
