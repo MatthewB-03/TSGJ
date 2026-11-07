@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
-using System.Collections;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
@@ -32,6 +32,8 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     [SerializeField] Sprite straightTube;
     [SerializeField] Sprite bendTube;
     [SerializeField] Sprite defaultSprite;
+    Collider2D[] gridColliders = new Collider2D[16];
+    int[][] colliderCoords = new int[16][];
 
     /// <summary>
     /// True if the completion condition is met
@@ -39,7 +41,30 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     /// <returns> True if the pipe is complete</returns>
     protected override bool Completed()
     {
-        throw new System.NotImplementedException();
+        return false;
+    }
+
+    // Update is called once per frame
+    protected override void Update()
+    {
+        UpdateGridClick();
+
+        base.Update();
+    }
+
+    // Updates clicking on grid sprites
+    void UpdateGridClick()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            for (int i = 0; i < gridColliders.Length; i++)
+            {
+                if (gridColliders[i].OverlapPoint(Input.mousePosition))
+                {
+                    FlipGridSprite(colliderCoords[i]);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -51,6 +76,18 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 
         // Initialise grid
         grid = new Image[][] { collumnIn, collumn0, collumn1, collumn2, collumn3, collumnOut };
+
+        // Get grid colliders for clicking
+        int i = 0;
+        for (int x = 1; x < 5; x++)
+        {
+            for (int y = 0; y < 4; y++)
+            {
+                colliderCoords[i] = new int[] { x, y };
+                gridColliders[i] = grid[x][y].GetComponent<Collider2D>();
+                i++;
+            }
+        }
 
         // Output pos
         outputPos = new int[] { 5, Random.Range(0, 4) };
@@ -67,6 +104,8 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     // Initialises the pipe puzzle
     void InitialisePipes()
     {
+        Random.seed *= System.DateTime.Now.Millisecond;
+
         // Move to random detour coords before moving to the final output destination (encourages windier paths)
         int[] detour1 = new int[] { Random.Range(1, 3), Random.Range(0, 4) };
         int[] detour2 = new int[] { 3, Random.Range(0, 4) };
