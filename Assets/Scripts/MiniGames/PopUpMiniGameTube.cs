@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
 /// </summary>
-public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
+public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 {
     [Header("GridPositions")]
     [SerializeField] Image[] collumnIn;
@@ -17,8 +17,8 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
     Image[][] grid;
 
     [Header("Inputs and Outputs")]
-    [SerializeField] RectTransform[] inputImages;
-    int[][] inputPos;
+    [SerializeField] RectTransform inputImage;
+    int[] inputPos;
     [SerializeField] RectTransform outputImage;
     int[] outputPos;
 
@@ -30,8 +30,16 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
     [Header("Sprites")]
     [SerializeField] Sprite straightTube;
     [SerializeField] Sprite bendTube;
-    [SerializeField] Sprite intersectionTube;
     [SerializeField] Sprite defaultSprite;
+
+    /// <summary>
+    /// True if the completion condition is met
+    /// </summary>
+    /// <returns> True if the pipe is complete</returns>
+    protected override bool Completed()
+    {
+        throw new System.NotImplementedException();
+    }
 
     /// <summary>
     /// Called the first time the pop up is shown
@@ -43,22 +51,13 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
         // Initialise grid
         grid = new Image[][] { collumnIn, collumn0, collumn1, collumn2, collumn3, collumnOut };
 
-        // Initialise I/Os
-        List<int> positions = new List<int>() { 0, 1, 2, 3 };
-
         // Output pos
-        outputPos = new int[] { 5, positions[Random.Range(0, 4)] };
+        outputPos = new int[] { 5, Random.Range(0, 4) };
         outputImage.transform.position = grid[outputPos[0]][outputPos[1]].transform.position;
 
-        // Input positions
-        inputPos = new int[inputImages.Length][];
-        for (int i = 0; i < inputImages.Length; i++)
-        {
-            int position = positions[Random.Range(0, positions.Count)];
-            positions.Remove(position);
-            inputPos[i] = new int[] { 0, position };
-            inputImages[i].transform.position = grid[inputPos[i][0]][inputPos[i][1]].transform.position;
-        }
+        // Input position
+        inputPos = new int[] { 0, Random.Range(0, 4) };
+        inputImage.transform.position = grid[inputPos[0]][inputPos[1]].transform.position;
 
         // Initialise the pipe puzzle
         InitialisePipes();
@@ -67,44 +66,16 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
     // Initialises the pipe puzzle
     void InitialisePipes()
     {
-        // Move to a random detour coord before moving to the final output destination (encourages windier paths)
-        int[] detour = new int[] { Random.Range(2, 4), Random.Range(0, 4) };
-        int[][] path = AStarPath(inputPos[0], detour);
-        int[][] path2 = AStarPath(detour, outputPos, path);
+        // Move to random detour coords before moving to the final output destination (encourages windier paths)
+        int[] detour1 = new int[] { Random.Range(1, 3), Random.Range(0, 4) };
+        int[] detour2 = new int[] { 3, Random.Range(0, 4) };
+        int[][] path = AStarPath(inputPos, detour1);
+        int[][] path2 = AStarPath(detour1, detour2, path);
+        int[][] path3 = AStarPath(detour2, outputPos, path2);
 
         PlotPipesOnPath(path, out int[] finalMovement);
         PlotPipesOnPath(path2, finalMovement, out finalMovement);
-
-        // Connect second input to the existing tube
-        path = AStarPath(inputPos[1], detour);
-        PlotConnectionPipe(path);
-    }
-
-    // Plots the path up to the first existing pipe sprite, which is converted into an intersection
-    void PlotConnectionPipe(int[][] path)
-    {
-        List<int[]> newPath = new List<int[]>();
-
-        // For each coordinate in the path
-        foreach (int[] coord in path)
-        {
-            // Add this coordinate to the path
-            newPath.Add(coord);
-
-            // If this coordinate is a pipe sprite, 
-            if (GetGridSprite(coord) != defaultSprite)
-            {
-                // Convert this coordinate into an intersection
-                SetGridSprite(coord, intersectionTube);
-                SetGridRotation(coord, new int[]{ 0, 90, 180, 270 }[Random.Range(0, 4)]);
-
-                // Plot the new path up to this point
-                PlotPipesOnPath(newPath.ToArray(), out int[] finalMovement);
-
-                // Halt
-                return;
-            }
-        }
+        PlotPipesOnPath(path3, finalMovement, out finalMovement);
     }
 
     // Converts a coordinate path into tube sprites on the grid
@@ -349,15 +320,5 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
             if (CoordEquals(coord, list[i]))
                 return i;
         return -1;
-    }
-
-    /// <summary>
-    /// True if the completion condition is met
-    /// </summary>
-    /// <param name="i">Condition index</param>
-    /// <returns> True if the frequency has been completed</returns>
-    protected override bool Completed(int i)
-    {
-        return false;
     }
 }
