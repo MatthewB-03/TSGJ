@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.UI;
 using UnityEngine.Analytics;
 using System.Linq;
+using System.Linq.Expressions;
 
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
@@ -28,6 +29,12 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
     static int[] down = new int[] { 0, 1 };
     static int[] right = new int[] { 1, 0 };
     static List<int[]> allDirections = new List<int[]>() { up, down, right };
+
+    [Header("Sprites")]
+    [SerializeField] Sprite straightTube;
+    [SerializeField] Sprite bendTube;
+    [SerializeField] Sprite intersectionTube;
+    [SerializeField] Sprite defaultSprite;
 
     /// <summary>
     /// Called the first time the pop up is shown
@@ -56,31 +63,113 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
             inputImages[i].transform.position = grid[inputPos[i][0]][inputPos[i][1]].transform.position;
         }
 
-        PlotPipesOnPath();
+        // Initialise the pipe puzzle
+        InitialisePipes();
     }
 
-    // Will plot the intended solution on the grid
-    // Currently debug logs the random path to the console
-    void PlotPipesOnPath()
+    // Initialises the pipe puzzle
+    void InitialisePipes()
     {
         // Move to a random detour coord before moving to the final output destination (encourages windier paths)
         int[] detour = new int[] { Random.Range(2, 4), Random.Range(0, 4) };
         int[][] path = AStarPath(inputPos[0], detour);
-        int[][] path2 = AStarPath(detour, outputPos);
+        int[][] path2 = AStarPath(detour, outputPos, path);
 
-        foreach (int[] coords in path)
+        PlotPipesOnPath(path, out int[] finalMovement);
+        PlotPipesOnPath(path2, finalMovement, out finalMovement);
+    }
+
+    // Converts a coordinate path into tube sprites on the grid
+    void PlotPipesOnPath(int[][] path, out int[] finalMovement)
+    {
+        PlotPipesOnPath(path, new int[] { -1, -1 }, out finalMovement);
+    }
+
+    // Converts a coordinate path into tube sprites on the grid
+    void PlotPipesOnPath(int[][] path, int[] previousMovement, out int[] finalMovement)
+    {
+        int[] nextMovement = new int[2];
+        for (int i = 0; i < path.Length - 1; i++)
         {
-            Debug.Log(coords[0] + "" + coords[1]);
+            // Calculate next movement
+            nextMovement[0] = path[i + 1][0] - path[i][0];
+            nextMovement[1] = path[i + 1][1] - path[i][1];
+
+            if (previousMovement[0] != -1)
+            {
+                // If continuing in the same direction
+                if (CoordEquals(previousMovement, nextMovement))
+                {
+                    // Set sprite as straight
+                    SetGridSprite(path[i], straightTube);
+
+                    // Face sprite up
+                    if (CoordEquals(nextMovement, up))
+                        SetGridRotation(path[i], 90);
+
+                    // Face sprite down
+                    if (CoordEquals(nextMovement, down))
+                        SetGridRotation(path[i], -90);
+
+                }
+                else
+                {
+                    // Set sprite as a bend
+                    SetGridSprite(path[i], bendTube);
+
+                    // Face sprite as bending right from below
+                    if (CoordEquals(previousMovement, up))
+                        SetGridRotation(path[i], 90);
+
+                    // Face sprite as bending right from above
+                    if (CoordEquals(previousMovement, down))
+                        SetGridRotation(path[i], 180);
+
+                    // If not up or down, previous direction must be right
+                    else
+                    {
+                        // Face sprite as bending up from the left
+                        if (CoordEquals(nextMovement, up))
+                            SetGridRotation(path[i], -90);
+                    }
+                }
+            }
+
+            // Set previous movement to the next movement
+            previousMovement[0] = nextMovement[0];
+            previousMovement[1] = nextMovement[1];
         }
 
-        foreach (int[] coords in path2)
-        {
-            Debug.Log(coords[0] + "" + coords[1]);
-        }
+        // Output the final movement
+        finalMovement = previousMovement;
+    }
+
+    // Sets the sprite of the given grid coordinate
+    void SetGridSprite(int[] coord, Sprite sprite)
+    {
+        grid[coord[0]][coord[1]].sprite = sprite;
+    }
+
+    // Sets the sprite of the given grid coordinate
+    void SetGridRotation(int[] coord, int angle)
+    {
+        grid[coord[0]][coord[1]].transform.localEulerAngles = new Vector3(0, 0, angle);
+    }
+
+    // Gets the sprite of the given grid coordinate
+    Sprite GetGridSprite(int[] coord)
+    {
+        return grid[coord[0]][coord[1]].sprite;
     }
 
     // Finds the shortest path from start coordinates to target coordinates
     int[][] AStarPath(int[] startCoordinates, int[] targetCoordinates)
+    {
+        return AStarPath(startCoordinates, targetCoordinates, new int[0][]);
+    }
+
+    // Finds the shortest path from start coordinates to target coordinates
+    int[][] AStarPath(int[] startCoordinates, int[] targetCoordinates, int[][] avoidCoordinates)
     {
         List<int[]> visitedCoords = new List<int[]>();
         List<int[]> visitedPrevCoords = new List<int[]>();
@@ -148,8 +237,8 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
                     // Get coordinate in that direction
                     newCoords = new int[] { currentCoords[0] + direction[0], currentCoords[1] + direction[1] };
 
-                    // If this node has not been discovered yet
-                    if (!CoordInList(newCoords, discoveredCoords) && !CoordInList(newCoords, visitedCoords))
+                    // If this node has not been discovered yet, and should not be avoided
+                    if (!CoordInList(newCoords, discoveredCoords) && !CoordInList(newCoords, visitedCoords) && !CoordInArray(newCoords, avoidCoordinates))
                     {
                         // Distance = current travel distance + 1 + remaining distance to travel
                         distance = distanceTravelled + 1 + Mathf.Abs(newCoords[0] - targetCoordinates[0]) + Mathf.Abs(newCoords[1] - targetCoordinates[1]);
@@ -203,6 +292,16 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
     bool CoordEquals(int[] c1, int[] c2)
     {
         return c1[0] == c2[0] && c1[1] == c2[1];
+    }
+
+    // Returns true if the coordinates are present in the array
+    bool CoordInArray(int[] coord, int[][] array)
+    {
+        foreach (int[] item in array)
+            if (CoordEquals(coord, item))
+                return true;
+
+        return false;
     }
 
     // Returns true if the coordinates are present in the list
