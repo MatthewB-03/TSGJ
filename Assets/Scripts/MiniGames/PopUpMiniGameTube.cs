@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
+using System.Collections;
 
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
@@ -76,6 +77,42 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
         PlotPipesOnPath(path, out int[] finalMovement);
         PlotPipesOnPath(path2, finalMovement, out finalMovement);
         PlotPipesOnPath(path3, finalMovement, out finalMovement);
+        
+
+        // Pipe scrambling & filling empty space
+        Sprite[] sprites = { straightTube, bendTube };
+        int[] angles = { 0, 90, 180, 270 };
+        List<int[]> pipeCoords = new List<int[]>();
+        int[] coords;
+
+        // For each coordinate on the grid
+        for (int x = 1; x < 5; x++)
+        {
+            for (int y = 0; y < 4; y++)
+            {
+                coords = new int[2] { x, y };
+
+                // Get pre-existing pipes from the intended path
+                if (GetGridSprite(coords) != defaultSprite)
+                    pipeCoords.Add(coords);
+                else
+                {
+                    // Fill empty coordinates with random pipes
+                    SetGridSprite(coords, sprites[Random.Range(0, 2)]);
+                    SetGridRotation(coords, angles[Random.Range(0, 4)]);
+                }
+            }
+        }
+
+        // Flip half of the pipes on the intended path
+        int randomFlips = pipeCoords.Count / 2;
+        int index;
+        for (int i = 0; i < randomFlips; i++)
+        {
+            index = Random.Range(0, pipeCoords.Count);
+            FlipGridSprite(pipeCoords[index]);
+            pipeCoords.RemoveAt(index);
+        }
     }
 
     // Converts a coordinate path into tube sprites on the grid
@@ -149,10 +186,25 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
         grid[coord[0]][coord[1]].sprite = sprite;
     }
 
-    // Sets the sprite of the given grid coordinate
+    // Sets the sprite rotation of the given grid coordinate
     void SetGridRotation(int[] coord, int angle)
     {
         grid[coord[0]][coord[1]].transform.localEulerAngles = new Vector3(0, 0, angle);
+    }
+
+    // Rotates the sprite of the given grid coordinate
+    void RotateGridSprite(int[] coord, int angle)
+    {
+        grid[coord[0]][coord[1]].transform.localEulerAngles = new Vector3(0, 0, grid[coord[0]][coord[1]].transform.localEulerAngles.z + angle);
+    }
+
+    // Flips the direction of the sprite at the given grid coordinate
+    void FlipGridSprite(int[] coord)
+    {
+        if (GetGridSprite(coord) == straightTube)
+            RotateGridSprite(coord, 90);
+        else
+            RotateGridSprite(coord, 180);
     }
 
     // Gets the sprite of the given grid coordinate
