@@ -157,7 +157,7 @@ TextureImporter:
         width: 10
         height: 10
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -179,7 +179,7 @@ TextureImporter:
         width: 10
         height: 10
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -188,6 +188,28 @@ TextureImporter:
       bones: []
       spriteID: 7933758e506081d4a8e8e60789f54cdb
       internalID: 1138511540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TempArrow_2
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 0
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f673a4e6215d94242a64a21e3a5b6bca
+      internalID: 2100547568
       vertices: []
       indices: 
       edges: []
@@ -210,6 +232,7 @@ TextureImporter:
     nameFileIdTable:
       TempArrow_0: 1350276108
       TempArrow_1: 1138511540
+      TempArrow_2: 2100547568
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

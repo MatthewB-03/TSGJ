@@ -1,9 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
-using UnityEngine.Analytics;
-using System.Linq;
-using System.Linq.Expressions;
 
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
@@ -77,6 +74,37 @@ public class PopUpMiniGameTube : PopUpMiniGameMultiCompletionCondition
 
         PlotPipesOnPath(path, out int[] finalMovement);
         PlotPipesOnPath(path2, finalMovement, out finalMovement);
+
+        // Connect second input to the existing tube
+        path = AStarPath(inputPos[1], detour);
+        PlotConnectionPipe(path);
+    }
+
+    // Plots the path up to the first existing pipe sprite, which is converted into an intersection
+    void PlotConnectionPipe(int[][] path)
+    {
+        List<int[]> newPath = new List<int[]>();
+
+        // For each coordinate in the path
+        foreach (int[] coord in path)
+        {
+            // Add this coordinate to the path
+            newPath.Add(coord);
+
+            // If this coordinate is a pipe sprite, 
+            if (GetGridSprite(coord) != defaultSprite)
+            {
+                // Convert this coordinate into an intersection
+                SetGridSprite(coord, intersectionTube);
+                SetGridRotation(coord, new int[]{ 0, 90, 180, 270 }[Random.Range(0, 4)]);
+
+                // Plot the new path up to this point
+                PlotPipesOnPath(newPath.ToArray(), out int[] finalMovement);
+
+                // Halt
+                return;
+            }
+        }
     }
 
     // Converts a coordinate path into tube sprites on the grid
