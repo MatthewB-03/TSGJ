@@ -19,7 +19,7 @@ public abstract class PopUpMiniGameCompletionCondition : PopUpMiniGame
     /// <summary>
     /// Called when the completion condition is met
     /// </summary>
-    protected void OnMinigameCompleted()
+    protected virtual void OnMinigameCompleted()
     {
         for (int i = 0; i < segmentsActivatedOnCompletion.Length; i++)
         {

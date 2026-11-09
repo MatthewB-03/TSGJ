@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
-using UnityEngine.Rendering;
 
 /// <summary>
 /// Popup minigame where the player must rotate tubes on a grid to connect inputs to an output destination
@@ -18,9 +17,10 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     Image[][] grid;
 
     [Header("Inputs and Outputs")]
-    [SerializeField] RectTransform inputImage;
+    [SerializeField] RectTransform inputImageTransform;
     int[] inputPos;
-    [SerializeField] RectTransform outputImage;
+    [SerializeField] RectTransform outputImageTransform;
+    [SerializeField] Image outputImage;
     int[] outputPos;
 
     static int[] up = new int[] { 0, -1 };
@@ -32,8 +32,16 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     [SerializeField] Sprite straightTube;
     [SerializeField] Sprite bendTube;
     [SerializeField] Sprite defaultSprite;
+    [SerializeField] Sprite completeSprite;
     Collider2D[] gridColliders = new Collider2D[16];
-    int[][] colliderCoords = new int[16][];
+    Animator[] gridAnimators = new Animator[16];
+    int[][] componentCoords = new int[16][];
+
+    int[][] solutionCoords;
+    float[] solutionAngles;
+    float totalFill = 0;
+    float currentFill = 0;
+    float targetFill = 0;
 
     /// <summary>
     /// True if the completion condition is met
@@ -41,13 +49,23 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     /// <returns> True if the pipe is complete</returns>
     protected override bool Completed()
     {
-        return false;
+        return currentFill >= totalFill;
+    }
+
+    /// <summary>
+    /// Called when the completion condition is met
+    /// </summary>
+    protected override void OnMinigameCompleted()
+    {
+        outputImage.sprite = completeSprite;
+        base.OnMinigameCompleted();
     }
 
     // Update is called once per frame
     protected override void Update()
     {
         UpdateGridClick();
+        UpdateTubeFilling();
 
         base.Update();
     }
@@ -61,9 +79,42 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
             {
                 if (gridColliders[i].OverlapPoint(Input.mousePosition))
                 {
-                    FlipGridSprite(colliderCoords[i]);
+                    // Lock sprites which are filling/full
+                    if (!(gridAnimators[i].GetFloat("Fill") > 0))
+                        FlipGridSprite(componentCoords[i]);
                 }
             }
+        }
+    }
+
+    // Updates the tube filling mechanic
+    void UpdateTubeFilling()
+    {
+        // Find target fill
+        targetFill = 0;
+
+        // Add fill until a piece is out of place
+        bool outOfPlace = false;
+        for (int i = 0; i < solutionCoords.Length - 1 && !outOfPlace; i++)
+        {
+            if (Mathf.Abs(Mathf.DeltaAngle(GetGridRotation(solutionCoords[i]), solutionAngles[i])) > 1f)
+                outOfPlace = true;
+            else
+                targetFill += 1;
+        }
+
+        // If no pieces were out of place, add output fill
+        if (!outOfPlace)
+            targetFill += 1;
+
+        // Lerp current fill to target fill
+        currentFill = Mathf.Lerp(currentFill, targetFill, 0.02f);
+
+        // For each solution coordinate
+        for (int i = 0; i < solutionCoords.Length - 1; i++)
+        {
+            // Set the animator to the remaining fill
+            GetGridAnimator(solutionCoords[i]).SetFloat("Fill", currentFill - i);
         }
     }
 
@@ -83,19 +134,20 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
         {
             for (int y = 0; y < 4; y++)
             {
-                colliderCoords[i] = new int[] { x, y };
+                componentCoords[i] = new int[] { x, y };
                 gridColliders[i] = grid[x][y].GetComponent<Collider2D>();
+                gridAnimators[i] = grid[x][y].GetComponent<Animator>();
                 i++;
             }
         }
 
         // Output pos
         outputPos = new int[] { 5, Random.Range(0, 4) };
-        outputImage.transform.position = grid[outputPos[0]][outputPos[1]].transform.position;
+        outputImageTransform.transform.position = grid[outputPos[0]][outputPos[1]].transform.position;
 
         // Input position
         inputPos = new int[] { 0, Random.Range(0, 4) };
-        inputImage.transform.position = grid[inputPos[0]][inputPos[1]].transform.position;
+        inputImageTransform.transform.position = grid[inputPos[0]][inputPos[1]].transform.position;
 
         // Initialise the pipe puzzle
         InitialisePipes();
@@ -113,9 +165,12 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
         int[][] path2 = AStarPath(detour1, detour2, path);
         int[][] path3 = AStarPath(detour2, outputPos, path2);
 
-        PlotPipesOnPath(path, out int[] finalMovement);
-        PlotPipesOnPath(path2, finalMovement, out finalMovement);
-        PlotPipesOnPath(path3, finalMovement, out finalMovement);
+        solutionCoords = new int[path.Length + path2.Length + path3.Length - 3][];
+        solutionAngles = new float[solutionCoords.Length];
+
+        PlotPipesOnPath(path, out int[] finalMovement, out int solutionIndex);
+        PlotPipesOnPath(path2, finalMovement, solutionIndex, out finalMovement, out solutionIndex);
+        PlotPipesOnPath(path3, finalMovement, solutionIndex, out finalMovement, out solutionIndex);
         
 
         // Pipe scrambling & filling empty space
@@ -155,15 +210,16 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     }
 
     // Converts a coordinate path into tube sprites on the grid
-    void PlotPipesOnPath(int[][] path, out int[] finalMovement)
+    void PlotPipesOnPath(int[][] path, out int[] finalMovement, out int finalIndex)
     {
-        PlotPipesOnPath(path, new int[] { -1, -1 }, out finalMovement);
+        PlotPipesOnPath(path, new int[] { -1, -1 }, 0, out finalMovement, out finalIndex);
     }
 
     // Converts a coordinate path into tube sprites on the grid
-    void PlotPipesOnPath(int[][] path, int[] previousMovement, out int[] finalMovement)
+    void PlotPipesOnPath(int[][] path, int[] previousMovement, int solutionIndex, out int[] finalMovement, out int finalIndex)
     {
         int[] nextMovement = new int[2];
+        Animator animator;
         for (int i = 0; i < path.Length - 1; i++)
         {
             // Calculate next movement
@@ -172,42 +228,76 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 
             if (previousMovement[0] != -1)
             {
+                animator = GetGridAnimator(path[i]);
+
                 // If continuing in the same direction
                 if (CoordEquals(previousMovement, nextMovement))
                 {
                     // Set sprite as straight
                     SetGridSprite(path[i], straightTube);
+                    animator.SetBool("Straight", true);
 
-                    // Face sprite up
-                    if (CoordEquals(nextMovement, up))
+                    // Face sprite right
+                    if (CoordEquals(nextMovement, right))
+                    {
                         SetGridRotation(path[i], 90);
-
+                        animator.SetBool("Flip", false);
+                    }
+                    // Face sprite up
+                    else if (CoordEquals(nextMovement, up))
+                    {
+                        SetGridRotation(path[i], 0);
+                        animator.SetBool("Flip", true);
+                    }
                     // Face sprite down
-                    if (CoordEquals(nextMovement, down))
-                        SetGridRotation(path[i], -90);
+                    else if (CoordEquals(nextMovement, down))
+                    {
+                        SetGridRotation(path[i], 0);
+                        animator.SetBool("Flip", false);
+                    }
 
                 }
                 else
                 {
                     // Set sprite as a bend
                     SetGridSprite(path[i], bendTube);
+                    animator.SetBool("Straight", false);
+
 
                     // Face sprite as bending right from below
                     if (CoordEquals(previousMovement, up))
-                        SetGridRotation(path[i], 90);
-
-                    // Face sprite as bending right from above
-                    if (CoordEquals(previousMovement, down))
-                        SetGridRotation(path[i], 180);
-
-                    // If not up or down, previous direction must be right
-                    else
                     {
-                        // Face sprite as bending up from the left
-                        if (CoordEquals(nextMovement, up))
-                            SetGridRotation(path[i], -90);
+                        SetGridRotation(path[i], 0);
+                        animator.SetBool("Flip", true);
                     }
+                    // Face sprite as bending right from above
+                    else if (CoordEquals(previousMovement, down))
+                    {
+                        SetGridRotation(path[i], 90);
+                        animator.SetBool("Flip", false);
+                    }
+                    // Face sprite as bending up from the left
+                    else if (CoordEquals(nextMovement, up))
+                    {
+                        SetGridRotation(path[i], 180);
+                        animator.SetBool("Flip", false);
+                    }
+                    // Face sprite as bending down from the left
+                    else if (CoordEquals(nextMovement, down))
+                    {
+                        SetGridRotation(path[i], 270);
+                        animator.SetBool("Flip", true);
+                    }
+
                 }
+
+                // Record solution
+                solutionCoords[solutionIndex] = new int[2];
+                solutionCoords[solutionIndex][0] = path[i][0];
+                solutionCoords[solutionIndex][1] = path[i][1];
+                solutionAngles[solutionIndex] = GetGridRotation(path[i]);
+                solutionIndex++;
+                totalFill += 1;
             }
 
             // Set previous movement to the next movement
@@ -217,6 +307,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 
         // Output the final movement
         finalMovement = previousMovement;
+        finalIndex = solutionIndex;
     }
 
     // Sets the sprite of the given grid coordinate
@@ -241,7 +332,12 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     void FlipGridSprite(int[] coord)
     {
         if (GetGridSprite(coord) == straightTube)
-            RotateGridSprite(coord, 90);
+        {
+            if (GetGridRotation(coord) == 0 || GetGridRotation(coord) == 180)
+                SetGridRotation(coord, 90);
+            else
+                SetGridRotation(coord, 0);
+        }
         else
             RotateGridSprite(coord, 180);
     }
@@ -250,6 +346,21 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     Sprite GetGridSprite(int[] coord)
     {
         return grid[coord[0]][coord[1]].sprite;
+    }
+
+    // Gets the sprite rotation of the given grid coordinate
+    float GetGridRotation(int[] coord)
+    {
+        return grid[coord[0]][coord[1]].transform.localEulerAngles.z;
+    }
+
+    // Returns the animator of the given coordinate
+    Animator GetGridAnimator(int[] coord)
+    {
+        for (int i = 0; i < componentCoords.Length; i++)
+            if (CoordEquals(coord, componentCoords[i]))
+                return gridAnimators[i];
+        return null;
     }
 
     // Finds the shortest path from start coordinates to target coordinates
