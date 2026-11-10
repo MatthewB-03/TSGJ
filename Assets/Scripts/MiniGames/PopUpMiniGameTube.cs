@@ -32,16 +32,21 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     [SerializeField] Sprite straightTube;
     [SerializeField] Sprite bendTube;
     [SerializeField] Sprite defaultSprite;
-    [SerializeField] Sprite completeSprite;
+    [SerializeField] Animator outFillAnimator;
     Collider2D[] gridColliders = new Collider2D[16];
     Animator[] gridAnimators = new Animator[16];
     int[][] componentCoords = new int[16][];
 
     int[][] solutionCoords;
     float[] solutionAngles;
-    float totalFill = 0;
+    float totalFill = 1.5f;
     float currentFill = 0;
     float targetFill = 0;
+
+    [Header("Launch")]
+    [SerializeField] Animator launchMenu;
+    [SerializeField] Collider2D launchButtonCollider;
+    bool launched;
 
     /// <summary>
     /// True if the completion condition is met
@@ -49,7 +54,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     /// <returns> True if the pipe is complete</returns>
     protected override bool Completed()
     {
-        return currentFill >= totalFill;
+        return launched;
     }
 
     /// <summary>
@@ -57,17 +62,44 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     /// </summary>
     protected override void OnMinigameCompleted()
     {
-        outputImage.sprite = completeSprite;
         base.OnMinigameCompleted();
     }
 
     // Update is called once per frame
     protected override void Update()
     {
-        UpdateGridClick();
-        UpdateTubeFilling();
+        if (currentFill < totalFill)
+        {
+            UpdateGridClick();
+            UpdateTubeFilling();
+        }
+        else
+        {
+            UpdateLaunchMenu();
+        }
 
         base.Update();
+    }
+
+    // Updates the launch menu
+    void UpdateLaunchMenu()
+    {
+        if (!launched)
+        {
+            // Activate the menu
+            launchMenu.gameObject.SetActive(true);
+
+            // If the button is clicked
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (launchButtonCollider.OverlapPoint(Input.mousePosition))
+                {
+                    // Launch
+                    launched = true;
+                    launchMenu.SetBool("Clicked", true);
+                }
+            }
+        }
     }
 
     // Updates clicking on grid sprites
@@ -105,7 +137,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 
         // If no pieces were out of place, add output fill
         if (!outOfPlace)
-            targetFill += 1;
+            targetFill += 2;
 
         // Lerp current fill to target fill
         currentFill = Mathf.Lerp(currentFill, targetFill, 0.02f);
@@ -116,6 +148,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
             // Set the animator to the remaining fill
             GetGridAnimator(solutionCoords[i]).SetFloat("Fill", currentFill - i);
         }
+        outFillAnimator.SetFloat("Fill", currentFill - solutionCoords.Length + 1);
     }
 
     /// <summary>
