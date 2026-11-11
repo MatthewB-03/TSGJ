@@ -7,6 +7,9 @@ using UnityEngine.UI;
 /// </summary>
 public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 {
+    [Header("MiniGameUI")]
+    [SerializeField] GameObject miniGameUI;
+
     [Header("GridPositions")]
     [SerializeField] Image[] collumnIn;
     [SerializeField] Image[] collumn0;
@@ -37,6 +40,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     Animator[] gridAnimators = new Animator[16];
     int[][] componentCoords = new int[16][];
 
+    bool[][] solutionAnimParams;
     int[][] solutionCoords;
     float[] solutionAngles;
     float totalFill = 1.5f;
@@ -47,6 +51,39 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     [SerializeField] Animator launchMenu;
     [SerializeField] Collider2D launchButtonCollider;
     bool launched;
+
+    /// <summary>
+    /// Shows the minigame UI
+    /// </summary>
+    public override void ShowPopUp()
+    {
+        miniGameUI.SetActive(true);
+
+        // Re-set launch animator param
+        if (launched)
+            launchMenu.SetBool("Clicked", true);
+
+        // Re-set solution pipe animator params
+        if (solutionAnimParams != null)
+        {
+            for (int i = 0; i < solutionAnimParams.Length - 1; i++)
+            {
+                GetGridAnimator(solutionCoords[i]).SetBool("Straight", solutionAnimParams[i][0]);
+                GetGridAnimator(solutionCoords[i]).SetBool("Flip", solutionAnimParams[i][1]);
+            }
+        }
+
+        base.ShowPopUp();
+    }
+
+    /// <summary>
+    /// Hides the minigame UI
+    /// </summary>
+    public override void HidePopUp()
+    {
+        // Hide the minigame without pausing the tubes filling
+        miniGameUI.SetActive(false);
+    }
 
     /// <summary>
     /// True if the completion condition is met
@@ -68,14 +105,18 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
     // Update is called once per frame
     protected override void Update()
     {
-        if (currentFill < totalFill)
+        if (!Completed())
         {
-            UpdateGridClick();
+            if (miniGameUI.activeInHierarchy)
+            {
+                if (currentFill < totalFill)
+                    UpdateGridClick();
+
+                else
+                    UpdateLaunchMenu();
+            }
+
             UpdateTubeFilling();
-        }
-        else
-        {
-            UpdateLaunchMenu();
         }
 
         base.Update();
@@ -200,6 +241,7 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 
         solutionCoords = new int[path.Length + path2.Length + path3.Length - 3][];
         solutionAngles = new float[solutionCoords.Length];
+        solutionAnimParams = new bool[solutionCoords.Length][];
 
         PlotPipesOnPath(path, out int[] finalMovement, out int solutionIndex);
         PlotPipesOnPath(path2, finalMovement, solutionIndex, out finalMovement, out solutionIndex);
@@ -262,31 +304,32 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
             if (previousMovement[0] != -1)
             {
                 animator = GetGridAnimator(path[i]);
+                solutionAnimParams[solutionIndex] = new bool[2];
 
                 // If continuing in the same direction
                 if (CoordEquals(previousMovement, nextMovement))
                 {
                     // Set sprite as straight
                     SetGridSprite(path[i], straightTube);
-                    animator.SetBool("Straight", true);
+                    solutionAnimParams[solutionIndex][0] = true;
 
                     // Face sprite right
                     if (CoordEquals(nextMovement, right))
                     {
                         SetGridRotation(path[i], 90);
-                        animator.SetBool("Flip", false);
+                        solutionAnimParams[solutionIndex][1] = false;
                     }
                     // Face sprite up
                     else if (CoordEquals(nextMovement, up))
                     {
                         SetGridRotation(path[i], 0);
-                        animator.SetBool("Flip", true);
+                        solutionAnimParams[solutionIndex][1] = true;
                     }
                     // Face sprite down
                     else if (CoordEquals(nextMovement, down))
                     {
                         SetGridRotation(path[i], 0);
-                        animator.SetBool("Flip", false);
+                        solutionAnimParams[solutionIndex][1] = false;
                     }
 
                 }
@@ -294,35 +337,38 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
                 {
                     // Set sprite as a bend
                     SetGridSprite(path[i], bendTube);
-                    animator.SetBool("Straight", false);
+                    solutionAnimParams[solutionIndex][0] = false;
 
 
                     // Face sprite as bending right from below
                     if (CoordEquals(previousMovement, up))
                     {
                         SetGridRotation(path[i], 0);
-                        animator.SetBool("Flip", true);
+                        solutionAnimParams[solutionIndex][1] = true;
                     }
                     // Face sprite as bending right from above
                     else if (CoordEquals(previousMovement, down))
                     {
                         SetGridRotation(path[i], 90);
-                        animator.SetBool("Flip", false);
+                        solutionAnimParams[solutionIndex][1] = false;
                     }
                     // Face sprite as bending up from the left
                     else if (CoordEquals(nextMovement, up))
                     {
                         SetGridRotation(path[i], 180);
-                        animator.SetBool("Flip", false);
+                        solutionAnimParams[solutionIndex][1] = false;
                     }
                     // Face sprite as bending down from the left
                     else if (CoordEquals(nextMovement, down))
                     {
                         SetGridRotation(path[i], 270);
-                        animator.SetBool("Flip", true);
+                        solutionAnimParams[solutionIndex][1] = true;
                     }
 
                 }
+
+                animator.SetBool("Straight", solutionAnimParams[solutionIndex][0]);
+                animator.SetBool("Flip", solutionAnimParams[solutionIndex][1]);
 
                 // Record solution
                 solutionCoords[solutionIndex] = new int[2];

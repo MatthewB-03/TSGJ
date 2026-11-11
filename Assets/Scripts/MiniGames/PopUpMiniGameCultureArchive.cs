@@ -57,8 +57,11 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     public override void ShowPopUp()
     {
         miniGameUI.SetActive(true);
+
+        // Re-set launch animator param
         if (launched)
             launchMenu.SetBool("Clicked", true);
+
         base.ShowPopUp();
     }
 
