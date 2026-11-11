@@ -10,7 +10,7 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// <summary>
     /// Shows the minigame UI
     /// </summary>
-    public void ShowPopUp()
+    public virtual void ShowPopUp()
     {
         gameObject.SetActive(true);
 
@@ -24,7 +24,7 @@ public abstract class PopUpMiniGame : MonoBehaviour
     /// <summary>
     /// Hides the minigame UI
     /// </summary>
-    public void HidePopUp()
+    public virtual void HidePopUp()
     {
         gameObject.SetActive(false);
     }
