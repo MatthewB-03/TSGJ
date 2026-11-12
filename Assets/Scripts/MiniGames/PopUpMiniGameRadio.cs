@@ -24,6 +24,8 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     [SerializeField] RectTransform minFreqPos;
     [SerializeField] RectTransform displayedFreq;
     [SerializeField] RectTransform[] contactFreqs;
+    [SerializeField] GameObject[] stickyNotePrefabs;
+    [SerializeField] RectTransform[] stickyNotePositions;
     Collider2D[] freqColliders;
     bool[] freqDone;
 
@@ -40,25 +42,35 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
                             "ok, on it",
                             "that's affirmative",
                             "affirmative",
+                            "copy that",
+                            "roger that",
+                            "...roger",
                             "understood",
                             "message recieved - and understood",
                             "reading you loud and clear",
                             "I read you",
                             "I copy",
                             "we read you",
+                            "we copy",
+                            "we read you",
+                            "we got it",
                             "we're on it",
                             "thanks, I'm on it",
                             "thanks, we're on it",
+                            "thanks, you got it",
+                            "thanks, got it",
                             "thanks for the heads up",
                             "thanks, you've done a good deed today",
                             "thanks, and good luck",
+                            "tell my family I love them. . .",
                             "really. . .",
-                            "it can't be",
+                            "wait, no. . .",
+                            "it can't be. . .",
                             "God. . .",
-                            "oh God",
-                            "dear God",
-                            "shit. . .",
+                            "oh God. . .",
+                            "dear God. . .",
                             "no. . .",
+                            "oh. . .",
                             "...",
                             ". . .",
                             ".  .  .",
@@ -74,7 +86,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
                                     "take shelter immediately",
                                     "seek high ground when safe to do so" };
 
-    float characterDelay = 0.1f;
+    float characterDelay = 0.05f;
 
     [SerializeField] CutsceneSegment emergencyBroadcastStarted;
     [SerializeField] CutsceneSegment emergencyBroadcastMeteorMentioned;
@@ -82,6 +94,8 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 
     Coroutine currentContactCoroutine;
     RectTransform currentContact;
+
+    float maxContactDistance = 3;
 
     /// <summary>
     /// Called the first time the pop up is shown
@@ -106,22 +120,22 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
         {
             // Pick a random position
             Random.seed *= System.DateTime.Now.Millisecond;
-            float pos = Random.Range(minFreqPos.anchoredPosition.y, maxFreqPos.anchoredPosition.y);
+            float pos = Random.Range(minFreqPos.anchoredPosition.x, maxFreqPos.anchoredPosition.x);
 
-            // If too close to another frequency, move down until a more suitable position is found
+            // If too close to another frequency, move until a more suitable position is found
             int terminator = 0;
-            int maxMovement = (int)((maxFreqPos.anchoredPosition.y - minFreqPos.anchoredPosition.y));
+            int maxMovement = (int)((maxFreqPos.anchoredPosition.x - minFreqPos.anchoredPosition.x));
             while (!PosValid(contact, pos) && terminator < maxMovement)
             {
                 terminator++;
                 pos--;
 
                 // Wrap to top position
-                if (pos < minFreqPos.anchoredPosition.y)
-                    pos = maxFreqPos.anchoredPosition.y;
+                if (pos < minFreqPos.anchoredPosition.x)
+                    pos = maxFreqPos.anchoredPosition.x;
             }
 
-            contact.anchoredPosition = new Vector2(contact.anchoredPosition.x, pos);
+            contact.anchoredPosition = new Vector2(pos, contact.anchoredPosition.y);
         }
 
         // Checks if a contact position is too close to another contact
@@ -130,7 +144,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
             bool valid = true;
             for (int i = 0; i < contactFreqs.Length; i++)
                 if (contactFreqs[i] != contact)
-                    if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - pos) < 10)
+                    if (Mathf.Abs(contactFreqs[i].anchoredPosition.x - pos) < 10)
                         valid = false;
             return valid;
         }
@@ -151,7 +165,41 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 
             // Move contact to random frequency
             RandomPos(contactFreqs[index]);
+
+            // Create a sticky note for this frequency
+            CreateStickyNote(index);
         }
+    }
+
+    // Creates a sticky note for the frequency index
+    void CreateStickyNote(int index)
+    {
+        // Pick random position
+        int posIndex = Random.Range(0, stickyNotePositions.Length);
+        RectTransform position = stickyNotePositions[posIndex];
+
+        // If position is already occupied, use the next available position
+        while (position.childCount > 0)
+        {
+            posIndex--;
+            if (posIndex < 0)
+                posIndex = stickyNotePositions.Length - 1;
+
+            position = stickyNotePositions[posIndex];
+        }
+
+        // Create a sticky note at the selected position
+        GameObject stickyNote = Instantiate(stickyNotePrefabs[index], position);
+        stickyNote.transform.localPosition = Vector3.zero;
+        stickyNote.transform.localEulerAngles = Vector3.zero;
+        stickyNote.transform.localScale = Vector3.one;
+
+        // Interpolate to get the frequency
+        int frequency = (int)(70 * (contactFreqs[index].position.x - minFreqPos.position.x) / (maxFreqPos.position.x - minFreqPos.position.x)) + 5;
+
+        // Add the frequency to the note
+        TextMeshProUGUI freqText = stickyNote.transform.Find("Freq").GetComponent<TextMeshProUGUI>();
+        freqText.text = frequency + freqText.text;
     }
 
     /// <summary>
@@ -185,7 +233,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
                 CheckForContacts();
 
             // If out of range of current contact, cancel contact
-            else if (Mathf.Abs(currentContact.anchoredPosition.y - displayedFreq.anchoredPosition.y) > 0.75f)
+            else if (Mathf.Abs(currentContact.anchoredPosition.x - displayedFreq.anchoredPosition.x) > maxContactDistance)
                 CancelContact();
 
         }
@@ -209,7 +257,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
         for (int i = 0; i < contactFreqs.Length; i++)
         {
             // If within an acceptable margin
-            if (Mathf.Abs(contactFreqs[i].anchoredPosition.y - displayedFreq.anchoredPosition.y) < 0.75f)
+            if (Mathf.Abs(contactFreqs[i].anchoredPosition.x - displayedFreq.anchoredPosition.x) < maxContactDistance)
                 // Contact that frequency
                 if (i == 0)
                     currentContactCoroutine = StartCoroutine(ContactEmergency());
@@ -255,9 +303,9 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
             // Pause before the next section
             yield return new WaitForSeconds(0.75f);
 
-            // Gaps between sections
+            // Reset for next section
             if (i != emergencyBroadcast.Length - 1)
-                responseTMPro.text += "\n\n";
+                responseTMPro.text = "";
         }
 
         responseTMPro.text += "\"";
@@ -269,7 +317,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
         currentContact = contactFreqs[freq];
 
         // Wait random delay before recieving reply
-        yield return new WaitForSeconds(Random.Range(1f, 1.5f));
+        yield return new WaitForSeconds(Random.Range(0.75f, 1.25f));
 
         // Set this frequency as done
         freqDone[freq] = true;
@@ -361,7 +409,7 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
     void UpdateFrequencyPosition()
     {
         // Interpolate freq posion from angle
-        displayedFreq.anchoredPosition = new Vector2(displayedFreq.anchoredPosition.x, 
-            (currentAngle - minAngle) * (maxFreqPos.anchoredPosition.y - minFreqPos.anchoredPosition.y) / (maxAngle - minAngle) + minFreqPos.anchoredPosition.y);
+        displayedFreq.anchoredPosition = new Vector2((currentAngle - minAngle) * (maxFreqPos.anchoredPosition.x - minFreqPos.anchoredPosition.x) / (maxAngle - minAngle) + minFreqPos.anchoredPosition.x, 
+            displayedFreq.anchoredPosition.y);
     }
 }
