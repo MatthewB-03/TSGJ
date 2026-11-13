@@ -34,8 +34,15 @@ public class MeshFilterOverlay : MonoBehaviour
                 {
                     // Use the attached object as the template for the preview mesh
                     preview = Instantiate(gameObject, transform).AddComponent<MeshFilterOverlayPreview>();
-                    DestroyImmediate(preview.GetComponent<MeshFilterOverlay>());
                     preview.overlay = this;
+
+                    // Destroy duplicate overlay scripts of the preview
+                    while (preview.TryGetComponent<MeshFilterOverlay>(out MeshFilterOverlay overlay))
+                        DestroyImmediate(overlay);
+
+                    // Destroy duplicate child objects of the preview
+                    while (preview.transform.childCount > 0)
+                        DestroyImmediate(preview.transform.GetChild(0).gameObject);
                 }
             }
         }
