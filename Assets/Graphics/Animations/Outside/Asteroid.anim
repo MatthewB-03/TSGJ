@@ -168,15 +168,15 @@ AnimationClip:
         time: 19
         value: {x: 0, y: 0, z: 0}
         inSlope: {x: -0, y: -0, z: -0}
-        outSlope: {x: 484.7611, y: 484.7611, z: 484.7611}
+        outSlope: {x: 2370.3313, y: 2370.3313, z: 2370.3313}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
         outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 20
-        value: {x: 484.7611, y: 484.7611, z: 484.7611}
-        inSlope: {x: 484.7611, y: 484.7611, z: 484.7611}
+        value: {x: 2370.3313, y: 2370.3313, z: 2370.3313}
+        inSlope: {x: 2370.3313, y: 2370.3313, z: 2370.3313}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
@@ -646,15 +646,15 @@ AnimationClip:
         time: 19
         value: 0
         inSlope: -0
-        outSlope: 484.7611
+        outSlope: 2370.3313
         tangentMode: 69
         weightedMode: 0
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 20
-        value: 484.7611
-        inSlope: 484.7611
+        value: 2370.3313
+        inSlope: 2370.3313
         outSlope: 0
         tangentMode: 69
         weightedMode: 0
@@ -685,15 +685,15 @@ AnimationClip:
         time: 19
         value: 0
         inSlope: -0
-        outSlope: 484.7611
+        outSlope: 2370.3313
         tangentMode: 69
         weightedMode: 0
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 20
-        value: 484.7611
-        inSlope: 484.7611
+        value: 2370.3313
+        inSlope: 2370.3313
         outSlope: 0
         tangentMode: 69
         weightedMode: 0
@@ -724,15 +724,15 @@ AnimationClip:
         time: 19
         value: 0
         inSlope: -0
-        outSlope: 484.7611
+        outSlope: 2370.3313
         tangentMode: 69
         weightedMode: 0
         inWeight: 0.33333334
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 20
-        value: 484.7611
-        inSlope: 484.7611
+        value: 2370.3313
+        inSlope: 2370.3313
         outSlope: 0
         tangentMode: 69
         weightedMode: 0
