@@ -162,7 +162,7 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
             if (draggedCopy == null)
             {
                 // If mouse has been moved from the clicked position
-                if ((Input.mousePosition - clickedPosition).magnitude > 0.5f)
+                if ((Input.mousePosition - clickedPosition).magnitude > 2)
                 {
                     // Create a dragged copy of the subMenu
                     draggedCopy = Instantiate(clickedSubmenu.gameObject, transform).transform;
@@ -207,7 +207,7 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     void UploadClickedSubMenu()
     {
         pendingSize += int.Parse(clickedSubmenu.name.Split(",")[1]);
-        float time = pendingSize * 0.02f;
+        float time = pendingSize * 0.01f;
         totalTime += time;
         timeRemaining += time;
     }
@@ -222,7 +222,7 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
             launchMenu.gameObject.SetActive(false);
 
             // Reduce remaining time
-            timeRemaining -= Time.deltaTime * Random.Range(0.4f, 1.6f);
+            timeRemaining -= Time.deltaTime * Random.Range(0.01f, 2.0f);
 
             // Set progress bar blend
             progressBar.SetFloat("Progress", timeRemaining / totalTime);
