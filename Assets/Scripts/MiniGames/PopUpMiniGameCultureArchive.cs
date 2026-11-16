@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
 using NUnit.Framework.Interfaces;
+using UnityEditor.ShaderGraph;
 
 /// <summary>
 /// Popup minigame where the player must navigate an explorer menu,
@@ -13,10 +14,12 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     [SerializeField] GameObject miniGameUI;
 
     [Header("Explorer")]
+    [SerializeField] Transform dragParent;
     [SerializeField] Transform explorerParent;
     [SerializeField] float subMenuIndent = 28;
     [SerializeField] float fileSpacing = -26;
     Transform[] subMenus;
+    int subMenuChildCount = 2;
 
     Transform clickedSubmenu;
     Transform draggedCopy;
@@ -165,7 +168,8 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
                 if ((Input.mousePosition - clickedPosition).magnitude > 2)
                 {
                     // Create a dragged copy of the subMenu
-                    draggedCopy = Instantiate(clickedSubmenu.gameObject, transform).transform;
+                    draggedCopy = Instantiate(clickedSubmenu.gameObject, dragParent).transform;
+                    draggedCopy.localScale = Vector3.one;
                 }
             }
             else
@@ -198,16 +202,24 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     void ToggleSubMenu(TextMeshProUGUI menu)
     {
         if (menu.text[0] == '^')
+        {
             menu.text = '>' + menu.text.Substring(1);
+            menu.transform.GetChild(0).gameObject.SetActive(false);
+            menu.transform.GetChild(1).gameObject.SetActive(true);
+        }
         else if (menu.text[0] == '>')
+        {
             menu.text = '^' + menu.text.Substring(1);
+            menu.transform.GetChild(0).gameObject.SetActive(true);
+            menu.transform.GetChild(1).gameObject.SetActive(false);
+        }
     }
 
     // Adds time to the progress bar proportional to the file size
     void UploadClickedSubMenu()
     {
         pendingSize += int.Parse(clickedSubmenu.name.Split(",")[1]);
-        float time = pendingSize * 0.01f;
+        float time = pendingSize * 0.005f;
         totalTime += time;
         timeRemaining += time;
     }
@@ -274,33 +286,43 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     /// </summary>
     public override void Initialise()
     {
-        subMenus = explorerParent.GetComponentsInChildren<Transform>();
-        InitaliseExplorerMenu(explorerParent, out int size);
+        InitaliseExplorerMenu(explorerParent, out int size, out List<Transform> foundSubMenus);
+        subMenus = foundSubMenus.ToArray();
         ToggleSubMenu(explorerParent.GetComponent<TextMeshProUGUI>());
     }
 
     // Initialises this submenu, and any child submenus
-    void InitaliseExplorerMenu(Transform subMenu, out int totalSize)
+    void InitaliseExplorerMenu(Transform subMenu, out int totalSize, out List<Transform> outSubMenus)
     {
         // Initialise child subMenus
+        List<Transform> subMenus = new List<Transform>() { subMenu };
+        List<Transform> addSubMenus;
         int size = 0;
-        for (int i = 0; i < subMenu.childCount; i++)
+        for (int i = subMenuChildCount; i < subMenu.childCount; i++)
         {
-            InitaliseExplorerMenu(subMenu.GetChild(i), out int subMenuSize);
+            // Initialise child subMenu
+            InitaliseExplorerMenu(subMenu.GetChild(i), out int subMenuSize, out addSubMenus);
             size += subMenuSize;
+
+            // Collect found submenus
+            for (int i2 = 0; i2 < addSubMenus.Count; i2++)
+                subMenus.Add(addSubMenus[i2]);
         }
 
         string[] data = subMenu.name.Split(',');
         string text;
 
-        // If submenu has no children
-        if (subMenu.childCount == 0)
+        // If submenu has no additional children
+        if (subMenu.childCount == subMenuChildCount)
         {
             // Get size from subMenu object name
             size = int.Parse(data[1]);
 
             // Add file character
-            text = "*";
+            text = "#";
+
+            // Disable file image
+            subMenu.GetChild(0).gameObject.SetActive(false);
         }
         else
         {
@@ -314,8 +336,6 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
 
         // Add name of file
         text += " " + data[0];
-
-        Debug.Log(data[0] +" "+ data[0].Length);
 
         // Add indentation levels
         if (data[0].Length < 8)
@@ -334,8 +354,9 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
         // Set subMenu text
         subMenu.GetComponent<TextMeshProUGUI>().text = text;
 
-        // Output size
+        // Output size & found submenus
         totalSize = size;
+        outSubMenus = subMenus;
     }
 
     // Displays this subMenu, and any expanded child subMenus
@@ -347,10 +368,10 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
 
         // If submenu is open
         if (subMenu.GetComponent<TextMeshProUGUI>().text[0] == '>')
-            for (int i = 0; i < subMenu.childCount; i++)
+            for (int i = subMenuChildCount; i < subMenu.childCount; i++)
                 DisplayExplorerMenu(subMenu.GetChild(i), xPos + subMenuIndent, yPos, out yPos);
         else
-            for (int i = 0; i < subMenu.childCount; i++)
+            for (int i = subMenuChildCount; i < subMenu.childCount; i++)
                 subMenu.GetChild(i).gameObject.SetActive(false);
 
         newYPos = yPos;
