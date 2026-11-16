@@ -11,8 +11,10 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     [Header("Tube")]
     [SerializeField] Collider2D tubeHead;
     [SerializeField] Collider2D suckCollider;
+    [SerializeField] Animator tubeAnimator;
     [SerializeField] Transform tubeMax;
     [SerializeField] Transform tubeMin;
+    Vector3 tubeRestPos;
     Vector3 clickOffset;
     bool tubeClicked;
 
@@ -76,6 +78,9 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
                 critterTargetPositions[i] = RandomTerrariumPos();
         }
 
+        // Get tube resting position
+        tubeRestPos = tubeHead.transform.position;
+
         base.Initialise();
     }
 
@@ -91,6 +96,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         UpdateSuckables();
         UpdateCritters();
         UpdateClick();
+        UpdateTube();
     }
 
     // Updates the clicking mechanic
@@ -142,6 +148,20 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
                 tubeHead.transform.position = position;
             }
         }
+    }
+
+    // Updates the tube animation
+    void UpdateTube()
+    {
+        // If tube is not being held, move it back to its rest position
+        if (!tubeClicked)
+        {
+            tubeHead.transform.position = Vector3.Lerp(tubeHead.transform.position, tubeRestPos, 0.1f);
+        }
+
+        // Animate tube
+        tubeAnimator.SetFloat("X", (tubeHead.transform as RectTransform).anchoredPosition.x);
+        tubeAnimator.SetFloat("Y", (tubeHead.transform as RectTransform).anchoredPosition.y);
     }
 
     // Updates the sucking mechanic
