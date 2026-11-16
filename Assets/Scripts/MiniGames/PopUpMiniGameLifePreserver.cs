@@ -11,6 +11,10 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     [Header("Tube")]
     [SerializeField] Collider2D tubeHead;
     [SerializeField] Collider2D suckCollider;
+    [SerializeField] Transform tubeMax;
+    [SerializeField] Transform tubeMin;
+    Vector3 clickOffset;
+    bool tubeClicked;
 
     [Header("Drop Points")]
     [SerializeField] RectTransform dropPlants;
@@ -43,12 +47,6 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     protected override bool Completed()
     {
         throw new System.NotImplementedException();
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        Initialise();
     }
 
     /// <summary>
@@ -92,6 +90,58 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     {
         UpdateSuckables();
         UpdateCritters();
+        UpdateClick();
+    }
+
+    // Updates the clicking mechanic
+    void UpdateClick()
+    {
+        // If mouse down
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            // If tube clicked
+            if (tubeHead.OverlapPoint(Input.mousePosition))
+            {
+                // Get mouse offset
+                clickOffset = tubeHead.transform.position - Input.mousePosition;
+
+                // Click tube
+                tubeClicked = true;
+            }
+        }
+        // If mouse up
+        else if (Input.GetKeyUp(KeyCode.Mouse0))
+        {
+            // Release tube
+            tubeClicked = false;
+        }
+        // If mouse held
+        else if (Input.GetKey(KeyCode.Mouse0))
+        {
+            // If the tube is being held
+            if (tubeClicked)
+            {
+                // Calculate offset position
+                Vector3 position = Input.mousePosition + clickOffset;
+
+                // Clamp position x
+                if (position.x > tubeMax.position.x)
+                    position.x = tubeMax.position.x;
+
+                else if (position.x < tubeMin.position.x)
+                    position.x = tubeMin.position.x;
+
+                // Clamp position y
+                if (position.y > tubeMax.position.y)
+                    position.y = tubeMax.position.y;
+
+                else if (position.y < tubeMin.position.y)
+                    position.y = tubeMin.position.y;
+
+                // Move tube head to position
+                tubeHead.transform.position = position;
+            }
+        }
     }
 
     // Updates the sucking mechanic
