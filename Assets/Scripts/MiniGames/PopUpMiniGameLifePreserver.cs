@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 /// <summary>
 /// Pop up mini game where the player must suck life samples
@@ -17,12 +16,6 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     Vector3 tubeRestPos;
     Vector3 clickOffset;
     bool tubeClicked;
-
-    [Header("Drop Points")]
-    [SerializeField] RectTransform dropPlants;
-    [SerializeField] RectTransform dropCritters;
-    [SerializeField] RectTransform dropFungi;
-    [SerializeField] RectTransform dropSoil;
 
     [Header("Terrarium")]
     [SerializeField] RectTransform suckablesParent;
@@ -42,13 +35,47 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     int fungiTotal;
     int soilTotal;
 
+    [Header("Preserver")]
+    [SerializeField] RectTransform sampleParent;
+    [SerializeField] Animator indicator;
+    [SerializeField] Animator preserverAnimator;
+    [SerializeField] Animator launchMenu;
+    [SerializeField] Collider2D launchButton;
+    bool onScreen;
+    bool launched;
+    int fillTarget = 75;
+    float fill;
+
+    /// <summary>
+    /// Shows the minigame UI
+    /// </summary>
+    public override void ShowPopUp()
+    {
+        // Move on screen
+        transform.localPosition = Vector3.zero;
+        onScreen = true;
+
+        base.ShowPopUp();
+    }
+
+    /// <summary>
+    /// Hides the minigame UI
+    /// </summary>
+    public override void HidePopUp()
+    {
+        // Move offscreen, but allow physics to continue executing
+        transform.localPosition = Vector3.one * -9999;
+        onScreen = false;
+        tubeClicked = false;
+    }
+
     /// <summary>
     /// True if the completion condition is met
     /// </summary>
     /// <returns> True if the life preserver has been launched</returns>
     protected override bool Completed()
     {
-        throw new System.NotImplementedException();
+        return launched;
     }
 
     /// <summary>
@@ -61,7 +88,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
 
         // Initialise suckables with random start positions
         foreach (RectTransform rectTransform in randomisedSuckables)
-            rectTransform.position = new Vector3(RandomTerrariumPos(), rectTransform.position.y, rectTransform.position.z);
+            rectTransform.localPosition = new Vector3(RandomTerrariumPos(), rectTransform.localPosition.y, rectTransform.localPosition.z);
 
 
         // Initialise critters
@@ -73,13 +100,13 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         {
             // Random chance to start stationary, or moving to a random position
             if (Random.Range(0, 2) == 0)
-                critterTargetPositions[i] = critters[i].position.x;
+                critterTargetPositions[i] = critters[i].transform.localPosition.x;
             else
                 critterTargetPositions[i] = RandomTerrariumPos();
         }
 
         // Get tube resting position
-        tubeRestPos = tubeHead.transform.position;
+        tubeRestPos = tubeHead.transform.localPosition;
 
         base.Initialise();
     }
@@ -87,16 +114,18 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     // Gets a random position within the terrarium
     float RandomTerrariumPos()
     {
-        return Random.Range(minPoint.position.x, maxPoint.position.x);
+        return Random.Range(minPoint.localPosition.x, maxPoint.localPosition.x);
     }
 
     // Update is called once per frame
-    void Update()
+    protected override void Update()
     {
         UpdateSuckables();
         UpdateCritters();
-        UpdateClick();
+        if (onScreen)
+            UpdateClick();
         UpdateTube();
+        UpdateFill();
     }
 
     // Updates the clicking mechanic
@@ -113,6 +142,17 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
 
                 // Click tube
                 tubeClicked = true;
+            }
+
+            // Launch button
+            if (fill >= 1)
+            {
+                if (launchButton.OverlapPoint(Input.mousePosition))
+                {
+                    launched = true;
+                    launchMenu.SetBool("Clicked", true);
+                    preserverAnimator.SetBool("Launched", true);
+                }
             }
         }
         // If mouse up
@@ -156,7 +196,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         // If tube is not being held, move it back to its rest position
         if (!tubeClicked)
         {
-            tubeHead.transform.position = Vector3.Lerp(tubeHead.transform.position, tubeRestPos, 0.1f);
+            tubeHead.transform.localPosition = Vector3.Lerp(tubeHead.transform.localPosition, tubeRestPos, 0.1f);
         }
 
         // Animate tube
@@ -167,10 +207,36 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     // Updates the sucking mechanic
     void UpdateSuckables()
     {
+        // If launched, halt sucktion logic
+        if (launched)
+            return;
+
         // Suck any suckables within the suck collider
         foreach (Rigidbody2D suckable in suckables)
-            if (suckCollider.OverlapPoint(suckable.transform.position))
-                Suck(suckable);
+            if (suckable.gameObject.activeSelf)
+                if (suckCollider.OverlapPoint(suckable.transform.position))
+                    Suck(suckable);
+    }
+
+    // Updates the fill value
+    void UpdateFill()
+    {
+        // Add 1 for each soil, 10 for more complex samples
+        fill = (soilTotal + 10 * plantTotal + 10 * fungiTotal + 10 * critterTotal);
+
+        // Bonus if multiple critters caught
+        if (critterTotal > 1)
+            fill += 10;
+
+        // Calculate ratio
+        fill /= fillTarget;
+
+        // Animate indicator
+        indicator.SetFloat("Fill", fill);
+
+        // Activate launch menu
+        if (fill >= 1)
+            launchMenu.SetBool("Ready", true);
     }
 
     // Sucks the suckable towards the tube head
@@ -180,8 +246,8 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         Vector3 distance = tubeHead.transform.position - suckable.transform.position;
 
         // Suck towards the tube head, add more force when closer
-        if (distance.sqrMagnitude > 20)
-            suckable.AddForce(distance * 1000 * (1 - (distance.magnitude / 80f)) * Time.deltaTime);
+        if (distance.sqrMagnitude > 50)
+            suckable.AddForce(distance * 1500 * (1 - (distance.magnitude / 80f)) * Time.deltaTime);
 
         // When inside the tube, catch the suckable
         else
@@ -201,28 +267,30 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         yield return new WaitForSeconds(0.5f);
         suckable.gameObject.SetActive(true);
 
-        suckable.linearVelocity = Vector3.down * 100;
+        // Move suckable into preserver
+        suckable.transform.parent = sampleParent;
+        suckable.transform.localPosition = Vector3.zero;
+        suckable.position = transform.position;
+        suckable.gravityScale = 0;
+        suckable.linearVelocity = new Vector2(Random.Range(-2, 2), -1) * 20;
+        suckable.mass = 0.1f;
 
         // Increment suckable catergory count
         switch (suckable.name)
         {
             case "Plant":
-                suckable.position = dropPlants.position;
                 plantTotal++;
                 break;
 
             case "Critter":
-                suckable.position = dropCritters.position;
                 critterTotal++;
                 break;
 
             case "Fungi":
-                suckable.position = dropFungi.position;
                 fungiTotal++;
                 break;
 
             case "Soil":
-                suckable.position = dropSoil.position;
                 soilTotal++;
                 break;
         }
@@ -243,7 +311,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     void UpdateCritter(int critterIndex)
     {
         // If critter is at target position
-        if (Mathf.Abs(critters[critterIndex].position.x - critterTargetPositions[critterIndex]) < 10f)
+        if (Mathf.Abs(critters[critterIndex].transform.localPosition.x - critterTargetPositions[critterIndex]) < 10f)
         {
             // Random chance to move to a new position
             if (Random.Range(0, 100) == 0)
@@ -255,7 +323,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
             if (Physics2D.Raycast(critters[critterIndex].position, Vector3.down, 5f, groundLayers))
             {
                 // Move towards target position
-                critters[critterIndex].linearVelocity = new Vector2(critterTargetPositions[critterIndex] - critters[critterIndex].position.x, 0);
+                critters[critterIndex].linearVelocity = new Vector2(critterTargetPositions[critterIndex] - critters[critterIndex].transform.localPosition.x, 0) * 0.1f;
             }
         }
     }
