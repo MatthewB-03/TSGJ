@@ -13,14 +13,13 @@ MonoBehaviour:
   m_Name: CutsceneSegmentEmergencyBroadcastInstructions
   m_EditorClassIdentifier: 
   activeByDefault: 0
-  animationPrefab: {fileID: 1641781925001011050, guid: de3a5c89d1a692844ae44e7289f675f9,
-    type: 3}
+  animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
   text: 'I don''t think my broadcast saved many people.
 
     But I imagine it gave
     them closure, and hope.'
-  length: 4
+  length: 6
   overwrittenByThisSegment:
   - {fileID: 11400000, guid: de234615752e08e498c85f32f6cf05c7, type: 2}

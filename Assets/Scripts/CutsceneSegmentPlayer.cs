@@ -7,12 +7,22 @@ using TMPro;
 /// </summary>
 public class CutsceneSegmentPlayer : MonoBehaviour
 {
+    [Header("Main cutscene")]
     [SerializeField] CutsceneSegment[] segments;
+    [SerializeField] CutsceneSegment[] requiredSegments;
+
+    [Header("Fail cutscene")]
+    [SerializeField] CutsceneSegment[] failSegments;
+
+    CutsceneSegment[] playSegments;
+
+    [Header("Cutscene")]
     [SerializeField] Material backdropImage;
     [SerializeField] AudioSource audioSource;
     [SerializeField] TextMeshPro textMeshPro;
     [SerializeField] float textDelay = 0.015f;
     [SerializeField] float punctuationDelay = 0.1f;
+    [SerializeField] float segmentDelay = 1;
     GameObject currentAnimation;
     Coroutine currentTextCoroutine = null;
     
@@ -21,7 +31,6 @@ public class CutsceneSegmentPlayer : MonoBehaviour
     {
         CutsceneSegment.Reset();
         gameObject.SetActive(false);
-        //Play();
     }
 
     /// <summary>
@@ -29,7 +38,19 @@ public class CutsceneSegmentPlayer : MonoBehaviour
     /// </summary>
     public void Play()
     {
-        StartCoroutine(PlayAllSegments());  
+        gameObject.SetActive(true);
+
+        bool fail = true;
+        foreach (CutsceneSegment segment in requiredSegments)
+            if (segment.Active)
+                fail = false;
+
+        if (fail)
+            playSegments = failSegments;
+        else
+            playSegments = segments;
+
+        StartCoroutine(PlaySegments());  
     }
 
     // Plays a specific segment
@@ -49,18 +70,20 @@ public class CutsceneSegmentPlayer : MonoBehaviour
     }
 
     // Plays each active segment in sequence
-    IEnumerator PlayAllSegments()
+    IEnumerator PlaySegments()
     {
-        foreach (CutsceneSegment segment in segments)
+        foreach (CutsceneSegment segment in playSegments)
         {
             if (segment != null)
             {
                 if (segment.Active)
                 {
                     PlaySegment(segment);
-                    yield return new WaitForSeconds(segment.Length);
-                    StopCoroutine(currentTextCoroutine);
-                    DestroyImmediate(currentAnimation);
+                    yield return new WaitForSeconds(segment.Length + segmentDelay);
+                    if (currentTextCoroutine != null)
+                        StopCoroutine(currentTextCoroutine);
+                    if (currentAnimation != null)
+                        DestroyImmediate(currentAnimation);
                 }
             }
         }
@@ -74,9 +97,10 @@ public class CutsceneSegmentPlayer : MonoBehaviour
 
         for (int i = 0; i < text.Length; i++)
         {
-            tmpText += text[i];
+            if (text[i] != '$')
+                tmpText += text[i];
             textMeshPro.text = tmpText;
-            if (text[i] == '.' || text[i] == ',')
+            if (text[i] == '.' || text[i] == ',' || text[i] == ';' || text[i] == '-' || text[i] == '?' || text[i] == '!' || text[i] == ':' || text[i] == '$')
                 yield return new WaitForSeconds(punctuationDelay);
             else
                 yield return new WaitForSeconds(textDelay);

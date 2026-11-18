@@ -10,13 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
-  m_Name: CutsceneSegment 1
+  m_Name: CutsceneSegmentIntro 4
   m_EditorClassIdentifier: 
   activeByDefault: 1
-  animationPrefab: {fileID: 1641781925001011050, guid: 38883db4e508f7b4a8cf1a7a98aaf864,
-    type: 3}
-  backdrop: {fileID: 10912, guid: 0000000000000000f000000000000000, type: 0}
+  animationPrefab: {fileID: 0}
+  backdrop: {fileID: 2800000, guid: 17df981b409598a48bea5116ad4f20db, type: 3}
   sound: {fileID: 0}
-  text: "This is a poor depiction of my \nstation flying past the Earth"
-  length: 2
+  text: "THE BLACK BOX HAS A COMPLETE \nRECORDING OF THE DAY'S EVENTS."
+  length: 4
   overwrittenByThisSegment: []

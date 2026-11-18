@@ -10,15 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
-  m_Name: CutsceneSegment
+  m_Name: CutsceneSegmentIntro 1
   m_EditorClassIdentifier: 
   activeByDefault: 1
-  animationPrefab: {fileID: 1641781925001011050, guid: de3a5c89d1a692844ae44e7289f675f9,
-    type: 3}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  animationPrefab: {fileID: 0}
+  backdrop: {fileID: 2800000, guid: bc9f602fe1ab05441a61265337e54adc, type: 3}
   sound: {fileID: 0}
-  text: 'This is my face,
+  text: 'OPERATOR''S LOG$
 
-    I am Narrator guy.'
-  length: 2
+    SYSTEM TIME: +915980275'
+  length: 4
   overwrittenByThisSegment: []

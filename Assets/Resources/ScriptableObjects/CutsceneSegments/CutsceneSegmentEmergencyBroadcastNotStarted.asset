@@ -13,12 +13,11 @@ MonoBehaviour:
   m_Name: CutsceneSegmentEmergencyBroadcastNotStarted
   m_EditorClassIdentifier: 
   activeByDefault: 1
-  animationPrefab: {fileID: 1641781925001011050, guid: de3a5c89d1a692844ae44e7289f675f9,
-    type: 3}
+  animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
   text: 'I didn''t inform anyone else.
 
-    There was no need to.'
-  length: 4
+    There wasn''t enough time.'
+  length: 6
   overwrittenByThisSegment: []
