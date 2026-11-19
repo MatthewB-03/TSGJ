@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
+  m_Name: CutsceneSegmentCultureArchive
+  m_EditorClassIdentifier: 
+  animationPrefab: {fileID: 0}
+  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  sound: {fileID: 0}
+  text: 'Where to begin,$ summating the cultures of
+
+    our entire civilisation$
+    - in so few megabytes?'
+  length: 6
+  activeByDefault: 0
+  requiredByThisSegment: []
+  overwrittenByThisSegment: []
+  activatedByThisSegment:
+  - {fileID: 11400000, guid: a04f8eb739a0d09439f19813247b2aab, type: 2}
+  - {fileID: 11400000, guid: a0211f3e1cdab624d9c5fca56c0945de, type: 2}
+  - {fileID: 11400000, guid: a6c6ac7af2027a149a50defc2253c0ec, type: 2}
+  - {fileID: 11400000, guid: eb2085f5ca3fbda4badb66e6ea99dce7, type: 2}

@@ -38,6 +38,7 @@ public class CutsceneSegmentPlayer : MonoBehaviour
     /// </summary>
     public void Play()
     {
+        CutsceneSegment.PrimeOverwrites();
         gameObject.SetActive(true);
 
         bool fail = true;

@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.WSA;
 
 /// <summary>
 /// Pop up mini game where the player runs through pre-scripted dialogue
@@ -11,7 +10,7 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
 {
     [SerializeField] int[] stageRequired;
     bool[] stageStarted;
-    int currentStage;
+    int currentStage = 0;
     int currentCharacter;
     float time;
     bool pickedUp;
@@ -48,6 +47,8 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
     /// </summary>
     public override void ShowPopUp()
     {
+        Cursor.lockState = CursorLockMode.Locked;
+
         miniGameUI.SetActive(true);
         if (pickedUp)
             contactScreen.SetBool("OnScreen", true);
@@ -94,6 +95,8 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
             UpdateContacting();
         else
             UpdateDialogue();
+
+        base.Update();
     }
 
     // Updates the contacting wait

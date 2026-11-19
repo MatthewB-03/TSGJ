@@ -12,13 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
   m_Name: CutsceneSegmentRadioBetaStn
   m_EditorClassIdentifier: 
-  activeByDefault: 0
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
   text: 'My warning saved Beta station; talked and played
 
     chess over radio.
-    Not heard from them in some time.'
+    Not heard from them in weeks.'
   length: 6
-  overwrittenByThisSegment: []
+  activeByDefault: 0
+  requiredByThisSegment:
+  - {fileID: 11400000, guid: 6e8fd6a0a8610334bb82ecb0f301f27a, type: 2}
+  overwrittenByThisSegment:
+  - {fileID: 11400000, guid: a895de63520d3c748ad0ad24b42c6b90, type: 2}
+  activatedByThisSegment:
+  - {fileID: 11400000, guid: a895de63520d3c748ad0ad24b42c6b90, type: 2}

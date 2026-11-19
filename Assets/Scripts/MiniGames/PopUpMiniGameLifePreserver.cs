@@ -126,6 +126,8 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
             UpdateClick();
         UpdateTube();
         UpdateFill();
+
+        base.Update();
     }
 
     // Updates the clicking mechanic

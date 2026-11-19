@@ -186,7 +186,7 @@ PrefabInstance:
     - target: {fileID: 2091873801057324961, guid: f7d1634f2dc7391448b05573a4551441,
         type: 3}
       propertyPath: m_text
-      value: <size=9>G<size=7.5>HZ
+      value: <size=9> G<size=7.5>HZ
       objectReference: {fileID: 0}
     - target: {fileID: 2091873801057324961, guid: f7d1634f2dc7391448b05573a4551441,
         type: 3}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
+  m_Name: CutsceneSegmentWatchPreserverAndArchive
+  m_EditorClassIdentifier: 
+  animationPrefab: {fileID: 0}
+  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  sound: {fileID: 0}
+  text: 'I often watch their pings, ever slowing,
+
+    as they drift deeper into
+    the cosmos.'
+  length: 6
+  activeByDefault: 0
+  requiredByThisSegment:
+  - {fileID: 11400000, guid: 62efac3c459b50a47b574dd519df2491, type: 2}
+  - {fileID: 11400000, guid: a965e8f6fb76ef647a60c78ba2d9d761, type: 2}
+  - {fileID: 11400000, guid: 6e8fd6a0a8610334bb82ecb0f301f27a, type: 2}
+  overwrittenByThisSegment:
+  - {fileID: 11400000, guid: eb2085f5ca3fbda4badb66e6ea99dce7, type: 2}
+  activatedByThisSegment: []

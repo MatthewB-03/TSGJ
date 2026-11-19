@@ -34,7 +34,6 @@ public class TwentySecondCountdown : MonoBehaviour
 
         // Hide cursor
         Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
 
         // Destroy this object
         DestroyImmediate(gameObject);

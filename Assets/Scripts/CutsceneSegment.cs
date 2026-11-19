@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 /// <summary>
 /// A cutscene segment that can be played or skipped
@@ -6,15 +7,24 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "CutsceneSegment", menuName = "ScriptableObjects/CutsceneSegment")]
 public class CutsceneSegment : ScriptableObject
 {
-    [SerializeField] bool activeByDefault;
+    [Header("Cutscene")]
     [SerializeField] GameObject animationPrefab;
     [SerializeField] Texture2D backdrop;
     [SerializeField] AudioClip sound;
     [SerializeField] [TextArea(2, 4)] string text;
     [SerializeField] float length;
-    [SerializeField] CutsceneSegment[] overwrittenByThisSegment;
-    int overwrittenBy = 0;
+
+    [Header("Requirements")]
+    [SerializeField] bool activeByDefault;
+    [SerializeField] CutsceneSegment[] requiredByThisSegment;
+    bool overwritten;
     bool active;
+
+    [Header("Affect Other Segments")]
+    [SerializeField] CutsceneSegment[] overwrittenByThisSegment;
+    [SerializeField] CutsceneSegment[] activatedByThisSegment;
+
+    CutsceneSegment originalSegment;
 
     /// <summary>
     /// If true, this segment should be played
@@ -23,25 +33,24 @@ public class CutsceneSegment : ScriptableObject
     { 
         get 
         { 
-            // The segment is only truly active if not overwritten
-            return active && overwrittenBy == 0; 
+            // If required segments are not active, return false
+            foreach (CutsceneSegment segment in requiredByThisSegment)
+                if (!segment.Active)
+                    return false;
+
+            // Active if active at core, and not overwritten
+            return active && !overwritten; 
         }
         set
         {
             // If changing active value
             if (active != value)
             {
-                // If activating, overwrite segments by incrementing their counters
+                // If activating, activate subsequent segments
                 if (value == true)
-                    foreach (CutsceneSegment segment in overwrittenByThisSegment)
-                        segment.overwrittenBy++;
-                
-                // If deactivating, undo segment overwrites by decrementing their counters
-                else
-                    foreach (CutsceneSegment segment in overwrittenByThisSegment)
-                        segment.overwrittenBy--;
+                    foreach (CutsceneSegment segment in activatedByThisSegment)
+                        segment.Active = true;
             }
-
             active = value;
         }
     }
@@ -52,6 +61,25 @@ public class CutsceneSegment : ScriptableObject
     public float Length { get { return length; } }
 
     /// <summary>
+    /// Primes cutscene overwrites
+    /// </summary>
+    public static void PrimeOverwrites()
+    {
+        // Get all segments
+        CutsceneSegment[] segments = Resources.LoadAll<CutsceneSegment>("ScriptableObjects/CutsceneSegments/");
+
+        // Reset overwritten
+        foreach (CutsceneSegment segment in segments)
+            segment.overwritten = false;
+
+        // Overwrite
+        foreach (CutsceneSegment segment in segments)
+            if (segment.Active)
+                foreach (CutsceneSegment otherSegment in segment.overwrittenByThisSegment)
+                    otherSegment.overwritten = true;
+    }
+
+    /// <summary>
     /// Resets all cutscene segments
     /// </summary>
     public static void Reset()
@@ -59,11 +87,11 @@ public class CutsceneSegment : ScriptableObject
         // Get all segments
         CutsceneSegment[] segments = Resources.LoadAll<CutsceneSegment>("ScriptableObjects/CutsceneSegments/");
 
-        // Reset overwritten counters
+        // Reset overwritten
         foreach (CutsceneSegment segment in segments)
-            segment.overwrittenBy = 0;
+            segment.overwritten = false;
 
-        // Reset active
+        // Reset segmnets
         foreach (CutsceneSegment segment in segments)
         {
             // Set active via setter to increment overwritten counter
