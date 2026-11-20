@@ -12,10 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
   m_Name: CutsceneSegmentIntro 0
   m_EditorClassIdentifier: 
-  activeByDefault: 1
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: bc9f602fe1ab05441a61265337e54adc, type: 3}
   sound: {fileID: 0}
-  text: "DISASTER RESPONSE \nORBITAL STATION - ALPHA\n"
+  text: '[DISASTER RESPONSE ORBITAL STATION]$
+
+    [DESIGNATION: ALPHA]
+
+'
   length: 4
+  activeByDefault: 1
+  requiredByThisSegment: []
   overwrittenByThisSegment: []
+  activatedByThisSegment: []

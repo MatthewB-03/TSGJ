@@ -17,7 +17,7 @@ MonoBehaviour:
   sound: {fileID: 0}
   text: 'I contacted my family, but ran
 
-    of of time to say goodbye.'
+    out of time to say goodbye.'
   length: 6
   activeByDefault: 0
   requiredByThisSegment: []

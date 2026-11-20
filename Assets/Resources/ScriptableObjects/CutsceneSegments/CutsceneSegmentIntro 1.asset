@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
   m_Name: CutsceneSegmentIntro 1
   m_EditorClassIdentifier: 
-  activeByDefault: 1
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: bc9f602fe1ab05441a61265337e54adc, type: 3}
   sound: {fileID: 0}
-  text: 'OPERATOR''S LOG$
+  text: '[OPERATOR''S LOG]$
 
-    SYSTEM TIME: +915980275'
+    [SYSTEM TIME: +415980275]'
   length: 4
+  activeByDefault: 1
+  requiredByThisSegment: []
   overwrittenByThisSegment: []
+  activatedByThisSegment: []

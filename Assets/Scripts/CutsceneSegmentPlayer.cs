@@ -25,7 +25,10 @@ public class CutsceneSegmentPlayer : MonoBehaviour
     [SerializeField] float segmentDelay = 1;
     GameObject currentAnimation;
     Coroutine currentTextCoroutine = null;
-    
+
+    [Header("After")]
+    [SerializeField] LoadSceneEvent loadMainMenu;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -88,6 +91,8 @@ public class CutsceneSegmentPlayer : MonoBehaviour
                 }
             }
         }
+
+        OnCutsceneEnd();
     }
 
     // Adds text to the TMPro one character at a time
@@ -106,5 +111,11 @@ public class CutsceneSegmentPlayer : MonoBehaviour
             else
                 yield return new WaitForSeconds(textDelay);
         }
+    }
+
+    // Called when the cutscene is over
+    void OnCutsceneEnd()
+    {
+        loadMainMenu.LoadScene();
     }
 }

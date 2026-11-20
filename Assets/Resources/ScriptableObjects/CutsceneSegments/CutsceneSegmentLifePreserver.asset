@@ -15,7 +15,9 @@ MonoBehaviour:
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
-  text: "Having prepped and launched \nthe emergency life preserver..."
+  text: 'Having filled and launched
+
+    the emergency life preserver...'
   length: 4.5
   activeByDefault: 0
   requiredByThisSegment: []

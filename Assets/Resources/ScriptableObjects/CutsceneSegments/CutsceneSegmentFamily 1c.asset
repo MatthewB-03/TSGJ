@@ -15,8 +15,9 @@ MonoBehaviour:
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
-  text: "They seemed completely unaware. Obvious \nin hindsight. I hope they died
-    in peace. "
+  text: 'They seemed completely unaware.
+
+    I hope they died in peace. '
   length: 6
   activeByDefault: 0
   requiredByThisSegment: []

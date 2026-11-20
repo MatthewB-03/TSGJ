@@ -15,8 +15,10 @@ MonoBehaviour:
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
   sound: {fileID: 0}
-  text: "I stayed with my family, in their final \nmoments. I don't regret a second
-    of it."
+  text: 'I was with my family, in their final moments.$
+
+    I don''t regret a second
+    of it.'
   length: 6
   activeByDefault: 0
   requiredByThisSegment: []
