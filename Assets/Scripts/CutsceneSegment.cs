@@ -16,13 +16,13 @@ public class CutsceneSegment : ScriptableObject
 
     [Header("Requirements")]
     [SerializeField] bool activeByDefault;
-    [SerializeField] CutsceneSegment[] requiredByThisSegment;
+    [SerializeField] CutsceneSegment[] requiredByThisSegment = new CutsceneSegment[0];
     bool overwritten;
     bool active;
 
     [Header("Affect Other Segments")]
-    [SerializeField] CutsceneSegment[] overwrittenByThisSegment;
-    [SerializeField] CutsceneSegment[] activatedByThisSegment;
+    [SerializeField] CutsceneSegment[] overwrittenByThisSegment = new CutsceneSegment[0];
+    [SerializeField] CutsceneSegment[] activatedByThisSegment = new CutsceneSegment[0];
 
     CutsceneSegment originalSegment;
 
