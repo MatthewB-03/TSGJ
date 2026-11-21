@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
   m_Name: CutsceneSegmentIntro 2
   m_EditorClassIdentifier: 
-  activeByDefault: 1
   animationPrefab: {fileID: 0}
   backdrop: {fileID: 2800000, guid: 17df981b409598a48bea5116ad4f20db, type: 3}
-  sound: {fileID: 0}
+  sound: {fileID: 8300000, guid: cd2839377b12ade49997ec529b84c298, type: 3}
   text: '6 MONTHS HAVE PASSED SINCE
 
     THE DAY OF THE METEOR.'
   length: 4
+  activeByDefault: 1
+  requiredByThisSegment: []
   overwrittenByThisSegment: []
+  activatedByThisSegment: []
