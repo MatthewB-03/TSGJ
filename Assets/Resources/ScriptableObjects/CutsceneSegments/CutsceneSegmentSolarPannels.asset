@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentSolarPannels
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 1ca21d126d1e15242b9f6f6136473db1, type: 3}
   sound: {fileID: 0}
   text: 'I saved the solar array; I won''t be
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentEnd 3
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: bc9f602fe1ab05441a61265337e54adc, type: 3}
+  backdrop: {fileID: 2800000, guid: 17df981b409598a48bea5116ad4f20db, type: 3}
   sound: {fileID: 0}
   text: "Still, I can't help but ponder, if given \nthe chance to re-live that day..."
   length: 6

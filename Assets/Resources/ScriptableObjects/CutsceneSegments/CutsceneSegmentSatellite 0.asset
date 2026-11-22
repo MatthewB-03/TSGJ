@@ -17,7 +17,7 @@ MonoBehaviour:
   sound: {fileID: 0}
   text: 'I''m still recieving data from the
 
-    satellite spectrometer.'
+    satellite''s spectrometer.'
   length: 6
   activeByDefault: 0
   requiredByThisSegment:
