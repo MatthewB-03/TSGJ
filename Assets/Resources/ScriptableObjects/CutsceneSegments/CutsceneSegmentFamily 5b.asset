@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentFamily 5b
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 848404fdb6241964490e604d5b6d5679, type: 3}
   sound: {fileID: 0}
   text: "I took what little time I had, and used \nit to say goodbye, as well as
     I could."

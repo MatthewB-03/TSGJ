@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: CutsceneSegmentFamily 5
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 848404fdb6241964490e604d5b6d5679, type: 3}
   sound: {fileID: 0}
-  text: 'There was no question in my mind, of
+  text: 'There was no time to think it through,
 
-    what I had to do in those final
-    moments.'
+    but I know I made the right
+    choice.'
   length: 6
   activeByDefault: 0
   requiredByThisSegment: []

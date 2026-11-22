@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentFamily 0
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 4f8a1e4d8496fe041af65339a8a212d9, type: 3}
   sound: {fileID: 0}
   text: "I tried contacting my family, but \nto no avail. I really miss them."
   length: 6

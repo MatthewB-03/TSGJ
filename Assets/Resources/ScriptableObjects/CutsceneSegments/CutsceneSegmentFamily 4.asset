@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentFamily 4
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: e166cbf379eff074e9cc012d9db351d1, type: 3}
   sound: {fileID: 0}
   text: "While I broke protocol to do so, I know I \nwould have regretted not saying
     goodbye."
