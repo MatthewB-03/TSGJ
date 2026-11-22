@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentSatellite 0
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 7824eafcdf403b04faf09f99e92ad29d, type: 3}
   sound: {fileID: 0}
   text: 'I''m still recieving data from the
 

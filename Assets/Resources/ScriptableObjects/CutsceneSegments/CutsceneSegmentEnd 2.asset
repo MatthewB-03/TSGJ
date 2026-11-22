@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentEnd 2
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: bc9f602fe1ab05441a61265337e54adc, type: 3}
+  backdrop: {fileID: 2800000, guid: a3bd596ecfccaec419cf1c145cc760eb, type: 3}
   sound: {fileID: 0}
   text: 'Had I not acted so fast, it seems
 

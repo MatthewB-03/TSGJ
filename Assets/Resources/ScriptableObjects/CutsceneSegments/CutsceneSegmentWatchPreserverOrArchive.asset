@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentWatchPreserverOrArchive
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: fb1fe05f088092545925836f739e32f2, type: 3}
   sound: {fileID: 0}
   text: 'I often watch it''s ping, ever slowing,
 

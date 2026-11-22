@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentCultureArchive 2
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 34395a82fe36cd843a439a3ae41ea8ca, type: 3}
   sound: {fileID: 0}
   text: "Regardless: better to have sent any \nrecord. If only to say:$$$ 'we were
     here'."

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CutsceneSegmentRadioBetaStn
   m_EditorClassIdentifier: 
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 47791ce76a703ee458613c717ec7eda2, type: 3}
   sound: {fileID: 0}
   text: 'My warning saved Beta station; talked and played
 

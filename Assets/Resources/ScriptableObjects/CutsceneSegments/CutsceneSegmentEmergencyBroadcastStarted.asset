@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f6f9fc5fe0df74789242e26187530f, type: 3}
   m_Name: CutsceneSegmentEmergencyBroadcastStarted
   m_EditorClassIdentifier: 
-  activeByDefault: 0
   animationPrefab: {fileID: 0}
-  backdrop: {fileID: 2800000, guid: e45b7faa6ffa69b45bf1c269658179a9, type: 3}
+  backdrop: {fileID: 2800000, guid: 3713d7130398e944dbc6e79a07955e81, type: 3}
   sound: {fileID: 0}
   text: "I didn't have time to finish my emergency \nbroadcast. Maybe it's for the
     best."
   length: 6
+  activeByDefault: 0
+  requiredByThisSegment: []
   overwrittenByThisSegment:
   - {fileID: 11400000, guid: 54dfb858bf401ff4a981c1c7ba5fc323, type: 2}
+  activatedByThisSegment: []
