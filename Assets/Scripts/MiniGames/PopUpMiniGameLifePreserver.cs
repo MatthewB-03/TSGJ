@@ -7,6 +7,9 @@ using UnityEngine;
 /// </summary>
 public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
 {
+    [Header("Audio")]
+    [SerializeField] AudioSource ambientSource;
+
     [Header("Tube")]
     [SerializeField] Collider2D tubeHead;
     [SerializeField] Collider2D suckCollider;
@@ -55,6 +58,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         // Move on screen
         transform.localPosition = Vector3.zero;
         onScreen = true;
+        ambientSource.gameObject.SetActive(true);
 
         base.ShowPopUp();
     }
@@ -68,6 +72,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         transform.localPosition = Vector3.one * -9999;
         onScreen = false;
         tubeClicked = false;
+        ambientSource.gameObject.SetActive(false);
     }
 
     /// <summary>

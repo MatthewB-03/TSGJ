@@ -15,6 +15,10 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
     float time;
     bool pickedUp;
 
+    [Header("Audio")]
+    [SerializeField] AudioSource callingSound;
+    [SerializeField] AudioSource pickUpSound;
+
 
     [Header("Text")]
     [SerializeField] TextMeshProUGUI contactText;
@@ -51,7 +55,11 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
 
         miniGameUI.SetActive(true);
         if (pickedUp)
+        {
             contactScreen.SetBool("OnScreen", true);
+            callingSound.enabled = false;
+        }
+
         base.ShowPopUp();
     }
 
@@ -123,6 +131,14 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
             pickedUp = true;
             contactScreen.SetBool("OnScreen", true);
             time = 0;
+
+            // Stop call sound, play pickup sound
+            callingSound.Stop();
+            if (miniGameUI.activeSelf)
+            {
+                callingSound.Stop();
+                pickUpSound.Play();
+            }
         }
     }
 
@@ -154,16 +170,10 @@ public class PopUpMiniGameContactFamily : PopUpMiniGameMultiCompletionCondition
     bool PauseAtTimeStamp()
     {
         // If time has passed the next time stamp, & the minigame is not on screen, pause timer
-        if (currentStage < timeStamps.Length - 1) {
+        if (currentStage < timeStamps.Length - 1)
             if (time >= timeStamps[currentStage + 1] && !miniGameUI.activeSelf)
                 return true;
-        }
-        else 
-        {
-            TimeSpan now = System.DateTime.Now - start;
-            Debug.Log(now.Seconds+"."+now.Milliseconds);
-            enabled = false;
-        }
+
         return false;
     }
 

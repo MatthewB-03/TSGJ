@@ -52,7 +52,7 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 130
+  Priority: 256
   DopplerLevel: 1
   MinDistance: 0.8773668
   MaxDistance: 5
@@ -142,3 +142,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c945d640e7f09fa43b3416cc91a8f77e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  volume: 0
+  randomStart: 1

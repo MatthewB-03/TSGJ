@@ -1,3 +1,6 @@
+using System.Collections;
+using Unity.VisualScripting;
+using UnityEditor.Build;
 using UnityEngine;
 
 /// <summary>
@@ -7,22 +10,50 @@ using UnityEngine;
 public class Ambience : MonoBehaviour
 {
     AudioSource source;
-    float volume;
+    [HideInInspector] public float volume;
 
     static float globalVolumeMultiplier;
     static float time;
     static bool timeUpdated;
+    static bool timeInitialised;
+    [SerializeField] bool randomStart = true;
+    [SerializeField] bool playOnAwake;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Awake is called when the script instance is loaded
+    void Awake()
     {
         // Initialise
         source = GetComponent<AudioSource>();
         volume = source.volume;
-        time = 15;
+        source.volume = volume * globalVolumeMultiplier;
+
+        if (!timeInitialised)
+        {
+            time = 15;
+            timeInitialised = true;
+        }
 
         // Random start time
-        source.time = Random.Range(0, source.clip.length);
+        if (randomStart)
+            source.time = Random.Range(0, source.clip.length);
+    }
+
+    // Called when the script becomes active and enabled
+    void OnEnable()
+    {
+        if (!gameObject.activeInHierarchy)
+            return;
+
+        if (playOnAwake)
+            StartCoroutine(Play());
+    }
+
+    // Plays the sound after a frame has passed
+    IEnumerator Play()
+    {
+        yield return new WaitForEndOfFrame();
+        source.volume = volume * globalVolumeMultiplier;
+        source.Play();
     }
 
     // Update is called once per frame
@@ -38,6 +69,11 @@ public class Ambience : MonoBehaviour
 
         // Update local volume
         source.volume = volume * globalVolumeMultiplier;
+
+        if (globalVolumeMultiplier == 0)
+            source.enabled = false;
+        else
+            source.enabled = true;
     }
 
     // LateUpdate is called once per frame, after update

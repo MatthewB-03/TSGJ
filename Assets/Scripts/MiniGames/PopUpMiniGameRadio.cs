@@ -9,6 +9,10 @@ using TMPro;
 public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 {
 
+    [Header("Audio")]
+    [SerializeField] AudioSource contactSource;
+    [SerializeField] AudioClip[] contactVoices;
+
     [Header("Knob")]
     [SerializeField] Collider2D knobCollider;
     [SerializeField] Transform knobPivot;
@@ -64,17 +68,11 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
                             "thanks, and good luck",
                             "tell my family I love them. . .",
                             "really. . .",
-                            "wait, no. . .",
                             "it can't be. . .",
                             "God. . .",
-                            "oh God. . .",
                             "dear God. . .",
                             "no. . .",
-                            "oh. . .",
-                            "...",
-                            ". . .",
-                            ".  .  .",
-                            ".   .   ."};
+                            "..."};
 
     string[] alreadyContactedResponses = {"...",
                                             ". . .",
@@ -234,7 +232,10 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
 
             // If out of range of current contact, cancel contact
             else if (Mathf.Abs(currentContact.anchoredPosition.x - displayedFreq.anchoredPosition.x) > maxContactDistance)
+            {
                 CancelContact();
+                contactSource.Stop();
+            }
 
         }
         else if (currentContactCoroutine != null)
@@ -319,12 +320,24 @@ public class PopUpMiniGameRadio : PopUpMiniGameMultiCompletionCondition
         // Wait random delay before recieving reply
         yield return new WaitForSeconds(Random.Range(0.75f, 1.25f));
 
+        // Pick random response
+        string message = responses[Random.Range(0, responses.Length)];
+
+        // If not a non response
+        if (message != "...")
+        {
+            // Play sound
+            contactSource.clip = contactVoices[Random.Range(0, contactVoices.Length)];
+            contactSource.pitch = Random.Range(0.95f, 1.05f);
+            contactSource.Play();
+        }
+
         // Set this frequency as done
         freqDone[freq] = true;
         OnConditionMet(freq);
 
         // Display response message 1 character at a time
-        string message = "\"" + responses[Random.Range(0, responses.Length)] + "\"";
+        message = "\"" + message + "\"";
 
         for (int i = 0; i < message.Length; i++)
         {

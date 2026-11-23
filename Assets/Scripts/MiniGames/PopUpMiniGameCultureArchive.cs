@@ -13,6 +13,10 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     [Header("MiniGameUI")]
     [SerializeField] GameObject miniGameUI;
 
+    [Header("Audio")]
+    [SerializeField] AudioSource clickSound;
+    [SerializeField] AudioSource cancelSound;
+
     [Header("Explorer")]
     [SerializeField] Transform dragParent;
     [SerializeField] Transform explorerParent;
@@ -147,6 +151,7 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
         {
             if (cancelButton.OverlapPoint(clickedPosition))
             {
+                cancelSound.Play();
                 clickedSubmenu = null;
                 ResetProgressBar();
                 if (totalSize > 0)
@@ -206,12 +211,14 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
             menu.text = '>' + menu.text.Substring(1);
             menu.transform.GetChild(0).gameObject.SetActive(false);
             menu.transform.GetChild(1).gameObject.SetActive(true);
+            clickSound.Play();
         }
         else if (menu.text[0] == '>')
         {
             menu.text = '^' + menu.text.Substring(1);
             menu.transform.GetChild(0).gameObject.SetActive(true);
             menu.transform.GetChild(1).gameObject.SetActive(false);
+            clickSound.Play();
         }
     }
 

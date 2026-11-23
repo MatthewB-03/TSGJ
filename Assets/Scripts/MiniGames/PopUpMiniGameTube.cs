@@ -7,6 +7,11 @@ using UnityEngine.UI;
 /// </summary>
 public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
 {
+    [Header("Audio")]
+    [SerializeField] AudioSource flipSound;
+    [SerializeField] AudioSource waterSound;
+    [SerializeField] Ambience waterSoundAmbience;
+
     [Header("MiniGameUI")]
     [SerializeField] GameObject miniGameUI;
 
@@ -154,7 +159,10 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
                 {
                     // Lock sprites which are filling/full
                     if (!(gridAnimators[i].GetFloat("Fill") > 0))
+                    {
                         FlipGridSprite(componentCoords[i]);
+                        flipSound.Play();
+                    }
                 }
             }
         }
@@ -181,7 +189,15 @@ public class PopUpMiniGameTube : PopUpMiniGameCompletionCondition
             targetFill += 2;
 
         // Lerp current fill to target fill
-        currentFill = Mathf.Lerp(currentFill, targetFill, 0.02f);
+        float nextFill = Mathf.Lerp(currentFill, targetFill, 0.02f);
+
+        // Adjust water sound to speed
+        float speed = (nextFill - currentFill) / Time.deltaTime;
+        waterSoundAmbience.volume = Mathf.Lerp(0, 0.8f, speed / 4);
+        waterSound.pitch = Mathf.Lerp(0.5f, 1f, speed / 4);
+
+        // Commit new fill
+        currentFill = nextFill;
 
         // For each solution coordinate
         for (int i = 0; i < solutionCoords.Length - 1; i++)

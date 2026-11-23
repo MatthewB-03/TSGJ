@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using static Unity.VisualScripting.Member;
 
 /// <summary>
 /// Popup minigame where the player must turn a crank around a pivot
@@ -20,6 +21,9 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
     [Header("Animation")]
     [SerializeField] Image image;
     [SerializeField] Sprite[] animation;
+    [SerializeField] AudioSource crankSound;
+    [SerializeField] AudioSource doneSound;
+    bool doneSoundPlayed;
 
     // Update is called once per frame
     protected override void Update()
@@ -30,6 +34,11 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
             CheckCrankClicked();
             UpdateCrank();
             UpdateAnimationImage();
+        }
+        else if (!doneSoundPlayed)
+        {
+            doneSound.Play();
+            doneSoundPlayed = true;
         }
         base.Update();
     }
@@ -82,7 +91,12 @@ public class PopUpMiniGameTurnCrank : PopUpMiniGameCompletionCondition
 
             // Only update rotation progress if turning clockwise
             if (clockwise)
+            {
                 currentRotation -= deltaAngle;
+
+                if (crankSound.time == 0 || crankSound.time >= crankSound.clip.length / 2)
+                    crankSound.Play();
+            }
         }
     }
 
