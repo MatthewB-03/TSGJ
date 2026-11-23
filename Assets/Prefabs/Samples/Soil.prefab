@@ -26,7 +26,7 @@ PrefabInstance:
     - target: {fileID: 1838932291575709782, guid: ed2037d165b8a5447b0acfc0cf76f80e,
         type: 3}
       propertyPath: m_Mass
-      value: 2
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1838932291575709782, guid: ed2037d165b8a5447b0acfc0cf76f80e,
         type: 3}

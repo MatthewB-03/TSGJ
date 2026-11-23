@@ -41,6 +41,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
     [SerializeField] Animator preserverAnimator;
     [SerializeField] Animator launchMenu;
     [SerializeField] Collider2D launchButton;
+    [SerializeField] GameObject worldPreserver;
     bool onScreen;
     bool launched;
     int fillTarget = 75;
@@ -154,6 +155,7 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
                     launched = true;
                     launchMenu.SetBool("Clicked", true);
                     preserverAnimator.SetBool("Launched", true);
+                    worldPreserver.SetActive(false);
                 }
             }
         }
@@ -248,8 +250,8 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         Vector3 distance = tubeHead.transform.position - suckable.transform.position;
 
         // Suck towards the tube head, add more force when closer
-        if (distance.sqrMagnitude > 50)
-            suckable.AddForce(distance * 1500 * (1 - (distance.magnitude / 80f)) * Time.deltaTime);
+        if (distance.sqrMagnitude > 100)
+            suckable.AddForce(distance * 400 * (1 - (distance.magnitude / 500f)) * Time.deltaTime);
 
         // When inside the tube, catch the suckable
         else
@@ -326,6 +328,16 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
             {
                 // Move towards target position
                 critters[critterIndex].linearVelocity = new Vector2(critterTargetPositions[critterIndex] - critters[critterIndex].transform.localPosition.x, 0) * 0.1f;
+
+                // Face critter in movement direction
+                Vector3 angle = critters[critterIndex].transform.localEulerAngles;
+
+                if (critters[critterIndex].linearVelocity.x < 0)
+                    angle.y = 180;
+                else
+                    angle.y = 0;
+
+                critters[critterIndex].transform.localEulerAngles = angle;
             }
         }
     }
