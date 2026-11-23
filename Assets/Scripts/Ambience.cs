@@ -15,9 +15,14 @@ public class Ambience : MonoBehaviour
     static float globalVolumeMultiplier;
     static float time;
     static bool timeUpdated;
-    static bool timeInitialised;
     [SerializeField] bool randomStart = true;
     [SerializeField] bool playOnAwake;
+
+    // Called when a new scene is loaded
+    private void OnLevelWasLoaded(int level)
+    {
+        time = 15;
+    }
 
     // Awake is called when the script instance is loaded
     void Awake()
@@ -27,12 +32,6 @@ public class Ambience : MonoBehaviour
         volume = source.volume;
         source.volume = volume * globalVolumeMultiplier;
 
-        if (!timeInitialised)
-        {
-            time = 15;
-            timeInitialised = true;
-        }
-
         // Random start time
         if (randomStart)
             source.time = Random.Range(0, source.clip.length);
@@ -41,9 +40,6 @@ public class Ambience : MonoBehaviour
     // Called when the script becomes active and enabled
     void OnEnable()
     {
-        if (!gameObject.activeInHierarchy)
-            return;
-
         if (playOnAwake)
             StartCoroutine(Play());
     }

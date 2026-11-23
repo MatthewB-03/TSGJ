@@ -200,25 +200,27 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
 
         // Toggle clicked submenu open/closed
         else if (clickedSubmenu != null)
-            ToggleSubMenu(clickedSubmenu.GetComponent<TextMeshProUGUI>());
+            ToggleSubMenu(clickedSubmenu.GetComponent<TextMeshProUGUI>(), true);
     }
 
     // Toggles the submenu between open and closed
-    void ToggleSubMenu(TextMeshProUGUI menu)
+    void ToggleSubMenu(TextMeshProUGUI menu, bool sound)
     {
         if (menu.text[0] == '^')
         {
             menu.text = '>' + menu.text.Substring(1);
             menu.transform.GetChild(0).gameObject.SetActive(false);
             menu.transform.GetChild(1).gameObject.SetActive(true);
-            clickSound.Play();
+            if (sound)
+                clickSound.Play();
         }
         else if (menu.text[0] == '>')
         {
             menu.text = '^' + menu.text.Substring(1);
             menu.transform.GetChild(0).gameObject.SetActive(true);
             menu.transform.GetChild(1).gameObject.SetActive(false);
-            clickSound.Play();
+            if (sound)
+                clickSound.Play();
         }
     }
 
@@ -295,7 +297,7 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     {
         InitaliseExplorerMenu(explorerParent, out int size, out List<Transform> foundSubMenus);
         subMenus = foundSubMenus.ToArray();
-        ToggleSubMenu(explorerParent.GetComponent<TextMeshProUGUI>());
+        ToggleSubMenu(explorerParent.GetComponent<TextMeshProUGUI>(), false);
     }
 
     // Initialises this submenu, and any child submenus
