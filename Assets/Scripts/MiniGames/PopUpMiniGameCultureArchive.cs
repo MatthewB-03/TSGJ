@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
-using NUnit.Framework.Interfaces;
-using UnityEditor.ShaderGraph;
 
 /// <summary>
 /// Popup minigame where the player must navigate an explorer menu,
@@ -373,12 +371,12 @@ public class PopUpMiniGameCultureArchive : PopUpMiniGameCompletionCondition
     {
         subMenu.gameObject.SetActive(true);
         subMenu.position = new Vector3(xPos, yPos, 0);
-        yPos += fileSpacing;
+        yPos += fileSpacing * (Screen.height / 320);
 
         // If submenu is open
         if (subMenu.GetComponent<TextMeshProUGUI>().text[0] == '>')
             for (int i = subMenuChildCount; i < subMenu.childCount; i++)
-                DisplayExplorerMenu(subMenu.GetChild(i), xPos + subMenuIndent, yPos, out yPos);
+                DisplayExplorerMenu(subMenu.GetChild(i), xPos + subMenuIndent * (Screen.height / 320), yPos, out yPos);
         else
             for (int i = subMenuChildCount; i < subMenu.childCount; i++)
                 subMenu.GetChild(i).gameObject.SetActive(false);

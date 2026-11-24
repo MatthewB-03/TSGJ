@@ -255,8 +255,8 @@ public class PopUpMiniGameLifePreserver : PopUpMiniGameCompletionCondition
         Vector3 distance = tubeHead.transform.position - suckable.transform.position;
 
         // Suck towards the tube head, add more force when closer
-        if (distance.sqrMagnitude > 100)
-            suckable.AddForce(distance * 400 * (1 - (distance.magnitude / 500f)) * Time.deltaTime);
+        if (distance.sqrMagnitude > 200 * (Screen.height / 320))
+            suckable.AddForce(distance * 700 * (1 - (distance.magnitude / 500f)) * (Screen.height / 320) * Time.deltaTime);
 
         // When inside the tube, catch the suckable
         else
